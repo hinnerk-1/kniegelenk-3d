@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="only light">
+  <meta name="darkreader-lock">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6eee5">
+  <meta name="description" content="Interaktiver 3D-Prototyp des menschlichen Kniegelenks (Sekundarstufe I): echtes 3D-Präparat mit 0°–90°-Beugung, Roll-Gleit-Mechanik und 22 einzeln anwählbaren anatomischen Strukturen.">
+  <title>Das Kniegelenk (3D-Prototyp) · Naturwissenschaftliches Lernmodell</title>
+  <link rel="stylesheet" href="prototyp-3d.css">
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <div class="brand-wrap">
+        <div class="brand">Das Kniegelenk<span aria-hidden="true"></span></div>
+        <div class="status-banner" role="note" aria-label="Hinweis zum Entwicklungsstand">
+          <span class="status-banner__dot" aria-hidden="true"></span>
+          <span>3D-Prototyp – Testphase</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="btn-limits" type="button" class="quiet">Modellgrenzen &amp; Quellen</button>
+        <button id="btn-reset" type="button">Zurücksetzen</button>
+      </div>
+    </header>
+
+    <div class="headline">
+      <h1>Wie arbeiten Knochen, Knorpel, Bänder und Muskeln im Knie zusammen?</h1>
+      <p>Drehe das 3D-Präparat frei im Raum, beuge das Knie von 0° bis 90° und tippe einzelne Strukturen an oder blende Schichten aus.</p>
+    </div>
+
+    <section class="museum" aria-label="Interaktives 3D-Kniegelenk">
+      <div class="stage-col">
+        <div class="view-bar" role="group" aria-label="Kameraperspektive">
+          <button type="button" data-cam="haupt" aria-pressed="true">Dreiviertel</button>
+          <button type="button" data-cam="seite" aria-pressed="false">Seite</button>
+          <button type="button" data-cam="meniskus" aria-pressed="false">Menisken (oben)</button>
+          <button type="button" data-cam="hinten" aria-pressed="false">Rückseite</button>
+        </div>
+
+        <div id="stage-3d" class="stage-3d" aria-label="Interaktive 3D-Ansicht des rechten Kniegelenks">
+          <div id="loading-overlay" class="loading-overlay" role="status" aria-live="polite">
+            <span class="loading-text">3D-Präparat wird geladen …</span>
+          </div>
+          <div id="webgl-fallback" class="webgl-fallback" hidden>
+            <p>WebGL ist in diesem Browser nicht verfügbar. Statische Vorschau:</p>
+            <img src="assets/knie-haupt.jpg" alt="Statische Ansicht des rechten Kniegelenks">
+          </div>
+          <div id="stage-status" class="stage-hint">Ziehen zum Drehen · Struktur antippen</div>
+        </div>
+
+        <div class="motion-bar">
+          <div class="motion-head">
+            <label for="flexion-slider">Beugewinkel</label>
+            <output id="flexion-value" for="flexion-slider">0°</output>
+          </div>
+          <input id="flexion-slider" type="range" min="0" max="90" step="0.5" value="0" aria-label="Beugewinkel des Kniegelenks in Grad">
+          <div class="motion-controls">
+            <button id="btn-play" type="button" class="primary" aria-pressed="false">▶ Beugen &amp; Strecken</button>
+            <button type="button" data-angle="0">0° Stand</button>
+            <button type="button" data-angle="45">45° Schritt</button>
+            <button type="button" data-angle="90">90° Beugung</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="side" aria-label="Strukturen und Schichten">
+        <div class="panel-card">
+          <div class="panel-head">
+            <span id="info-cat" class="meta-tag">3D-Präparat · Rechtes Knie</span>
+            <h2 id="info-title">Struktur antippen</h2>
+          </div>
+          <p id="info-lat" class="latin-name" hidden></p>
+          <p id="info-desc">Tippe eine Struktur direkt am 3D-Modell an oder wähle sie in der Liste aus, um Funktion und Verhalten beim Beugen zu sehen.</p>
+          <p id="info-motion" class="motion-note" hidden></p>
+          <div id="selected-actions" class="selected-actions" hidden>
+            <button id="btn-sel-ghost" type="button" aria-pressed="false">Halbtransparent</button>
+            <button id="btn-sel-hide" type="button">Ausblenden</button>
+          </div>
+        </div>
+
+        <div class="layer-presets" role="group" aria-label="Sichtbarkeits-Voreinstellungen">
+          <button type="button" data-layer="alle" aria-pressed="true">Alle Schichten</button>
+          <button type="button" data-layer="gelenk" aria-pressed="false">Ohne Muskeln</button>
+          <button type="button" data-layer="baender" aria-pressed="false">Nur Bänder &amp; Knochen</button>
+          <button type="button" data-layer="menisken" aria-pressed="false">Meniskus-Plateau</button>
+        </div>
+
+        <details class="struct-details" open>
+          <summary>Alle 22 Strukturen</summary>
+          <div id="structure-list" class="struct-list" role="list"></div>
+        </details>
+      </aside>
+    </section>
+  </main>
+
+  <dialog id="limits-dialog" class="modal" aria-labelledby="limits-title">
+    <div class="modal-head">
+      <h2 id="limits-title">Modellgrenzen &amp; Quellen (3D-Prototyp)</h2>
+      <button id="btn-close-limits" type="button">Schließen</button>
+    </div>
+    <div class="modal-body">
+      <p><strong>Prototyp-Hinweis:</strong> Diese Ansicht erprobt das neu entwickelte, echte 3D-Kniegelenksmodell (<code>knie.glb</code>) im Browser und auf dem iPad, bevor es vollständig in alle Lernstationen integriert wird.</p>
+      <ul>
+        <li><strong>Bewegungsbereich 0°–90°:</strong> Dargestellt sind Roll-Gleit-Bewegung, asymmetrisches Mitgleiten der Menisken, Patellabahn mit konstanter Patellabandlänge, Muskelverkürzung/-dehnung (Gegenspielerprinzip) sowie qualitative Bandspannung.</li>
+        <li><strong>Didaktische Vereinfachung:</strong> Gelenkkapsel, Schleimbeutel, Gefäße und Nerven sind zugunsten freier Sicht auf Knorpel, Menisken und Kreuzbänder ausgeblendet. Das Modell bildet keine patientenspezifische medizinische Simulation ab.</li>
+        <li><strong>Quellen &amp; Lizenz (CC BY-SA 4.0):</strong> Knochengrundlagen abgeleitet aus <em>Z-Anatomy – The libre 3D atlas of anatomy</em> (Gauthier Kervyn et al., CC BY-SA 4.0) auf Basis von <em>BodyParts3D</em> (The Database Center for Life Science, CC BY 4.0 / CC BY-SA 2.1 Japan). Rekonstruktion von Weichteilen, Materialien, Rigging und 0°–90°-Animation für die naturwissenschaftliche Modellsammlung (CC BY-SA 4.0).</li>
+      </ul>
+    </div>
+  </dialog>
+
+  <script type="module" src="src/prototyp-3d.js"></script>
+</body>
+</html>
