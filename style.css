@@ -1,0 +1,1018 @@
+/* Lernmodell-Designsystem „Anatomisches Präparat“ (Referenz: Das Auge / DESIGN.md)
+   Abstandsraster ausschließlich: 4, 8, 12, 16, 24, 32, 48 px. Bedienelemente >= 44 px. */
+:root {
+  color-scheme: only light;
+  --paper: #f6eee5;
+  --ink: #282725;
+  --muted: #6d625a;
+  --teal: #086c68;
+  --deep: #07534f;
+  --line: #c5b7a5;
+  --white: #fffaf4;
+  --ochre: #b5681c;
+  --muscle: #a64636;
+  --focus: #ba6a13;
+  font: 16px/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  touch-action: manipulation;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: radial-gradient(ellipse at 42% 38%, #fff8ed 0, #f6eee5 55%, #ede0d0 100%);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+select,
+input {
+  font: inherit;
+}
+
+button,
+select {
+  min-height: 44px;
+  border: 1px solid var(--teal);
+  border-radius: 8px;
+  color: var(--deep);
+  background: transparent;
+  padding: 8px 16px;
+  font-weight: 650;
+  cursor: pointer;
+  line-height: 1.2;
+}
+
+button:hover,
+select:hover {
+  background: #e8e4d7;
+}
+
+button.primary,
+button[aria-pressed="true"],
+button[aria-current="step"] {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #ffffff;
+}
+
+button.primary:hover,
+button[aria-pressed="true"]:hover {
+  background: var(--deep);
+  border-color: var(--deep);
+}
+
+button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+
+button.quiet {
+  border-color: transparent;
+  padding-inline: 8px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+button.quiet:hover {
+  background: #e8e4d7;
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+input[type="range"] {
+  margin: 0;
+  min-height: 44px;
+  width: 100%;
+  accent-color: var(--teal);
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+h1,
+h2,
+p,
+figure {
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+  font-weight: 760;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+
+h2 {
+  font: 700 clamp(1.15rem, 1.8vw, 1.5rem)/1.15 Georgia, serif;
+}
+
+p {
+  hyphens: auto;
+}
+
+@media (min-width: 701px) {
+  p {
+    text-wrap: pretty;
+  }
+}
+
+.numeric {
+  font-variant-numeric: tabular-nums;
+}
+
+.small,
+figcaption {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Hauptcontainer */
+.app {
+  max-width: 1550px;
+  margin: 0 auto;
+  padding:
+    max(16px, env(safe-area-inset-top))
+    max(clamp(16px, 3vw, 48px), env(safe-area-inset-right))
+    max(24px, env(safe-area-inset-bottom))
+    max(clamp(16px, 3vw, 48px), env(safe-area-inset-left));
+  position: relative;
+}
+
+/* Kopfzeile (Referenz: Das Auge) */
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  font: 700 clamp(1.35rem, 2.5vw, 1.95rem)/1 Georgia, serif;
+  white-space: nowrap;
+}
+
+.brand span {
+  display: block;
+  width: 52px;
+  height: 5px;
+  border-radius: 4px;
+  background: var(--teal);
+  margin-top: 8px;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Lernweg-Menü */
+.lesson-nav {
+  position: absolute;
+  top: 72px;
+  right: clamp(16px, 3vw, 48px);
+  z-index: 20;
+  background: var(--white);
+  border: 1px solid var(--teal);
+  border-radius: 12px;
+  padding: 16px;
+  width: min(440px, calc(100% - 32px));
+  box-shadow: 0 12px 32px rgba(73, 55, 33, 0.16);
+}
+
+.lesson-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lesson-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.lesson-list button {
+  text-align: left;
+  padding: 12px 16px;
+}
+
+.lesson-list button span {
+  display: block;
+  font-weight: 400;
+  font-size: 0.875rem;
+  margin-top: 4px;
+  opacity: 0.92;
+}
+
+/* Leitfrage */
+.headline {
+  margin: 16px 0 12px;
+}
+
+.headline p {
+  color: var(--muted);
+  margin-top: 4px;
+  max-width: 76ch;
+}
+
+/* Zweispaltige Museumsbühne */
+.museum {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 312px;
+  gap: 24px;
+  align-items: start;
+}
+
+.experiment {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+
+.exhibit {
+  min-width: 0;
+}
+
+.specimen {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  overflow: hidden;
+}
+
+.anatomy-stage {
+  height: clamp(320px, calc(100vh - 280px), 640px);
+}
+
+.meniscus-stage {
+  height: clamp(270px, calc(100vh - 430px), 470px);
+}
+
+.motion-stage {
+  height: clamp(320px, calc(100vh - 320px), 560px);
+  display: grid;
+  place-items: center;
+}
+
+.plate-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+  touch-action: pan-y;
+  mask-image: radial-gradient(ellipse 76% 84% at 50% 50%, #000 72%, transparent 98%);
+  -webkit-mask-image: radial-gradient(ellipse 76% 84% at 50% 50%, #000 72%, transparent 98%);
+}
+
+.overlay,
+.pin-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Beschriftungs-Schilder am Präparat (Referenz: Das Auge) */
+.pin-layer button {
+  position: absolute;
+  pointer-events: auto;
+  min-height: 44px;
+  padding: 8px 12px;
+  background: rgba(255, 250, 244, 0.92);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--ink);
+  font: 700 clamp(0.88rem, 1.25vw, 1.08rem)/1.12 Georgia, serif;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.pin-layer button:hover {
+  background: var(--white);
+  border-color: var(--teal);
+  color: var(--deep);
+}
+
+.pin-layer button.selected,
+.pin-layer button[aria-pressed="true"] {
+  background: var(--white);
+  border: 2px solid var(--teal);
+  color: var(--deep);
+}
+
+.stage-hint {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  background: rgba(246, 238, 229, 0.88);
+  padding: 4px 8px;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+figcaption {
+  text-align: center;
+  padding: 8px 0 4px;
+}
+
+/* Seitliche Bedien- und Informationsspalte */
+.side {
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  border-left: 1px solid var(--line);
+  padding: 4px 0 4px 16px;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+}
+
+.field label,
+.field-label {
+  font-weight: 700;
+  font-size: 0.94rem;
+}
+
+.field-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.field-head output {
+  color: var(--deep);
+  font-weight: 700;
+}
+
+.field select {
+  width: 100%;
+  min-width: 0;
+  background: var(--white);
+}
+
+.range-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: -8px;
+}
+
+.specimen-info {
+  border-left: 4px solid var(--teal);
+  border-radius: 4px;
+  background: rgba(255, 250, 244, 0.82);
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+}
+
+.specimen-info.compact {
+  padding: 12px;
+}
+
+.info-head {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.swatch-bar {
+  width: 6px;
+  border-radius: 4px;
+  background: var(--teal);
+  flex: none;
+}
+
+.meta-tag {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--deep);
+  font-weight: 650;
+  margin-bottom: 4px;
+}
+
+.distinction-note {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--deep);
+}
+
+.side-actions {
+  display: grid;
+  gap: 8px;
+}
+
+.compare-strip {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  display: grid;
+  gap: 8px;
+  font-size: 0.88rem;
+}
+
+.compare-strip > div {
+  display: grid;
+  gap: 4px;
+}
+
+.compare-strip strong {
+  color: var(--deep);
+}
+
+.compare-strip span {
+  color: var(--muted);
+}
+
+/* Segment-Leiste & Ansichtsleiste */
+.view-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.segments {
+  display: inline-flex;
+  border: 1px solid var(--teal);
+  border-radius: 10px;
+  padding: 4px;
+  gap: 4px;
+}
+
+.segments button {
+  border: 0;
+  border-radius: 6px;
+  padding: 8px 12px;
+}
+
+.phase-tag {
+  font-size: 0.88rem;
+  font-weight: 650;
+  color: var(--deep);
+}
+
+/* Bewegungs-SVG */
+#motion-svg {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  display: block;
+  touch-action: pan-y;
+}
+
+#motion-svg [data-drag-handle] {
+  cursor: grab;
+  touch-action: none;
+}
+
+#motion-svg [data-drag-handle]:active {
+  cursor: grabbing;
+}
+
+.graphic-legend {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 0.84rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.key::before {
+  content: "";
+  width: 14px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.key-muscle::before {
+  background: var(--muscle);
+}
+
+.key-tendon::before {
+  background: var(--ochre);
+}
+
+.key-ligament::before {
+  background: var(--teal);
+}
+
+.key-contact::before {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 3px solid var(--ochre);
+}
+
+/* Alltags-Preset-Raster (gleich breite Spalten statt ungleichem Umbruch) */
+.preset-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.preset-grid button {
+  padding: 8px;
+  font-size: 0.88rem;
+}
+
+.action-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.context-note {
+  font-size: 0.9rem;
+  color: var(--ink);
+  padding: 8px 12px;
+  background: rgba(255, 250, 244, 0.78);
+  border-left: 3px solid var(--line);
+}
+
+/* Anzeigen / Meter */
+.readouts {
+  display: grid;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+
+.readout-block {
+  display: grid;
+  gap: 4px;
+}
+
+.readout-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.9rem;
+}
+
+.readout-title span {
+  color: var(--deep);
+  font-weight: 650;
+  font-size: 0.84rem;
+}
+
+.split-meter {
+  height: 10px;
+  border-radius: 8px;
+  background: #d7e4e2;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.split-meter span {
+  display: block;
+  height: 100%;
+  background: var(--ochre);
+  transition: width 0.14s ease;
+}
+
+.mini-bars {
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.mini-bars > div {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.meter {
+  height: 10px;
+  background: #ded1be;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.meter span {
+  display: block;
+  height: 100%;
+  background: var(--teal);
+  border-radius: 8px;
+  transition: width 0.14s ease;
+}
+
+#quad-meter,
+#ham-meter {
+  background: var(--muscle);
+}
+
+/* Station 3: Keil-Querschnitt & Druckanzeige */
+.wedge-panel {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.wedge-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+  font-size: 0.92rem;
+}
+
+#wedge-svg {
+  width: 100%;
+  max-height: 184px;
+  display: block;
+  touch-action: pan-y;
+}
+
+.pressure-box {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+  display: grid;
+  gap: 8px;
+}
+
+.pressure-formula {
+  display: grid;
+  gap: 4px;
+}
+
+.pressure-big {
+  font-size: clamp(1.6rem, 2.4vw, 2.2rem);
+  font-weight: 760;
+  line-height: 1.05;
+  color: var(--deep);
+}
+
+.pressure-bar {
+  height: 12px;
+}
+
+.compare-result {
+  font-weight: 650;
+  color: var(--deep);
+  font-size: 0.92rem;
+}
+
+.model-caveat {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* Beobachtung, Übungen & „Stimmt das?“ */
+.observation {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 8px;
+}
+
+.observation > p {
+  max-width: 76ch;
+}
+
+summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--deep);
+  font-weight: 700;
+  padding: 8px 0;
+}
+
+.exercise-box {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--white);
+  display: grid;
+  gap: 12px;
+  max-width: 720px;
+}
+
+.exercise-prompt {
+  font-weight: 650;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.choices button {
+  flex: 1 1 160px;
+}
+
+.exercise-nav {
+  justify-content: space-between;
+}
+
+.exercise-nav button {
+  flex: 0 1 auto;
+}
+
+.ordered {
+  margin: 0;
+  padding-inline-start: 24px;
+  display: grid;
+  gap: 4px;
+}
+
+.ordered:empty,
+.feedback:empty {
+  display: none;
+}
+
+.feedback {
+  color: var(--deep);
+  font-weight: 600;
+  padding: 8px 12px;
+  background: #e9f0ec;
+  border-left: 3px solid var(--teal);
+  border-radius: 4px;
+}
+
+.feedback.is-hint {
+  color: var(--ink);
+  background: #f5ebd9;
+  border-left-color: var(--ochre);
+}
+
+/* Stimmt das? */
+.quiz {
+  margin-top: 16px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.quiz-card {
+  width: min(100%, 720px);
+  padding: 16px;
+  border: 1px solid var(--teal);
+  border-radius: 12px;
+  background: var(--white);
+  display: grid;
+  gap: 12px;
+}
+
+.quiz-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.quiz-nav button {
+  flex: 0 1 auto;
+}
+
+/* Fußzeile */
+.foot-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  margin-top: 24px;
+  padding-top: 12px;
+}
+
+.foot-note {
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+#foot-next {
+  margin-left: auto;
+}
+
+/* Modellgrenzen-Dialog */
+dialog {
+  width: min(620px, calc(100% - 32px));
+  border: 1px solid var(--teal);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--ink);
+  padding: 24px;
+}
+
+dialog h2 {
+  margin-bottom: 12px;
+}
+
+dialog ul {
+  margin: 0 0 16px;
+  padding-inline-start: 20px;
+  display: grid;
+  gap: 8px;
+}
+
+dialog::backdrop {
+  background: rgba(51, 44, 36, 0.45);
+}
+
+.noscript {
+  padding: 16px;
+  background: var(--white);
+  border: 1px solid var(--teal);
+  border-radius: 8px;
+  margin-top: 16px;
+}
+
+/* Tablet (<= 1000 px) */
+@media (max-width: 1000px) {
+  .museum {
+    grid-template-columns: minmax(0, 1fr) 264px;
+    gap: 16px;
+  }
+
+  .side {
+    padding-left: 12px;
+  }
+
+  .anatomy-stage {
+    height: clamp(320px, 54vh, 520px);
+  }
+}
+
+/* Smartphone (<= 700 px, optimiert für 390 px) */
+@media (max-width: 700px) {
+  .app {
+    padding: 12px 16px 24px;
+  }
+
+  .brand {
+    font-size: 1.35rem;
+  }
+
+  .brand span {
+    width: 40px;
+    height: 4px;
+  }
+
+  .top {
+    gap: 8px;
+  }
+
+  .top-actions {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  .top-actions button {
+    padding: 8px 12px;
+    font-size: 0.88rem;
+  }
+
+  .lesson-nav {
+    top: 112px;
+    right: 16px;
+    left: 16px;
+    width: auto;
+  }
+
+  .headline {
+    margin: 12px 0 8px;
+  }
+
+  .headline p {
+    font-size: 0.92rem;
+  }
+
+  .museum {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .anatomy-stage {
+    height: clamp(270px, 44vh, 380px);
+  }
+
+  .motion-stage {
+    height: clamp(290px, 46vh, 390px);
+  }
+
+  .meniscus-stage {
+    height: clamp(230px, 36vh, 320px);
+  }
+
+  .side {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding: 12px 0 0;
+  }
+
+  .pin-layer button {
+    font-size: 0.82rem;
+    padding: 4px 8px;
+    max-width: 132px;
+    white-space: normal;
+    line-height: 1.15;
+  }
+
+  .stage-hint {
+    font-size: 0.75rem;
+  }
+
+  .segments {
+    width: 100%;
+  }
+
+  .segments button {
+    flex: 1;
+    padding: 8px;
+    font-size: 0.88rem;
+  }
+
+  .foot-note {
+    display: none;
+  }
+
+  .foot-nav button {
+    padding: 8px 12px;
+    font-size: 0.9rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

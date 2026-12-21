@@ -1,0 +1,38 @@
+# Das Kniegelenk – Interaktives Lernmodell (Sekundarstufe I)
+
+## Ziel und Einordnung
+Entwicklung eines interaktiven, anatomisch-funktionalen Lernmodells des menschlichen Kniegelenks für Schülerinnen und Schüler der Sekundarstufe I als Teil der naturwissenschaftlichen Modellsammlung (Referenz: `modellauge-3d` / „Das Auge – Anatomisches Präparat“, `teilchenmodell-3d`, `dna-epigenetik-3d`).
+
+Im Mittelpunkt steht der Erkenntnisgewinn durch direkte Interaktion nach dem Lernweg **Vermuten → Verändern → Beobachten → Erklären → Übertragen**. Kein Dashboard, keine Website-Navigation, keine Abschnitte für Lehrkräfte.
+
+## Fachlicher Kern & Stationen
+1. **Anatomie entdecken** (Grundlage: Dreiviertelansicht `assets/knie-haupt.jpg`)
+   - Direkt anwählbare Strukturen: Oberschenkelknochen, Schienbein und Wadenbein, Kniescheibe, Gelenkknorpel, Innen- und Außenmeniskus, Kreuzbänder, Seitenbänder, Muskeln und Sehnen.
+   - Altersgerechte Funktionsbeschreibungen, klare Unterscheidung **Sehnen (Muskel → Knochen, Kraftübertragung)** vs. **Bänder (Knochen → Knochen, Stabilisierung)**.
+   - Integrierte Zuordnungsübung („Sehne oder Band?“) mit sofortiger begründeter Rückmeldung.
+2. **Bewegung verstehen** (Grundlage: seitliche Ansicht `assets/knie-seite.jpg` + dynamische Funktionsdarstellung in derselben visuellen Sprache)
+   - Stufenloses Beugen und Strecken von `0°` (Streckung) bis `130°` (tiefe Beugung) direkt im Modell (Ziehen am Unterschenkel), per Schieberegler und über Alltagsstellungen (Stehen, Treppensteigen, Kniebeuge, Landung abfedern).
+   - Sichtbar gemacht: Gegenspielerprinzip von Streck- und Beugemuskulatur, Kraftübertragung durch Sehnen, Gleiten der Kniescheibe als Umlenkrolle, Bandstabilisierung (Seitenbänder in Streckung gespannt, Kreuzbänder stabilisieren durchgehend), Kombination aus **Roll- und Gleitbewegung** der Oberschenkelrolle auf dem Schienbeinplateau.
+   - Vergleichsmodus zum statischen Seitenpräparat (`0°`) sowie Reihenfolge-Übung zum Bewegungsablauf beim Aufstehen.
+3. **Belastung und Menisken** (Grundlage: Meniskusansicht `assets/knie-meniskus.jpg`)
+   - Interaktive Erkundung des Schienbeinplateaus (O-förmiger Außenmeniskus, C-förmiger Innenmeniskus mit Innenband-Verbindung, Gelenkknorpel, Kreuzbandansätze).
+   - Interaktion zur Lastverteilung über ein transparentes vereinfachtes physikalisches Modell `p = F / A` (Belastungskraft `F` über Alltagssituationen Stehen, Gehen, Treppensteigen, Springen/Landen + stufenlosen Regler; Kontaktfläche `A` zwischen voller Meniskus-Auflage und stark verkleinerter Auflage).
+   - Begleitendes Keil-Querschnitt-Schema zeigt die geometrische Ursache der Flächenvergrößerung. Keine ungesicherten medizinischen Grenzwerte; klare Kennzeichnung der Modellgrenzen.
+4. **Didaktische Elemente**
+   - Kurzer Lernweg mit 3 Stationen, kontextbezogene Übungen und interaktive „Stimmt das?“-Karten zu typischen Schülervorstellungen (mit direktem Sprung ins Modell zum Überprüfen).
+
+## Technische und gestalterische Regeln
+- Gestalterische Referenz: `DESIGN.md` („Lernmodell-Designsystem — Anatomisches Präparat“).
+- Statische HTML/CSS/JS-Anwendung ohne Build-Prozess, GitHub-Pages-kompatibel (`hinnerk-1/kniegelenk-3d`).
+- Keine externen Abhängigkeiten (Offline-First), relative Pfade.
+- Einheitliches Abstandsraster: `4, 8, 12, 16, 24, 32, 48 px`; Bedienelemente mindestens `44 px` hoch.
+- Optimiert für Smartphone (`390 px`), iPad hoch (`820 × 1180`) und quer (`1180 × 820`) sowie Desktop; Safari-kompatibel (macOS & iOS).
+- Tastaturbedienung, sichtbarer Fokus (`3 px` `#ba6a13`, `3 px` Abstand), `prefers-reduced-motion`, kein blockiertes Scrollen, kein unbeabsichtigtes Zoomen.
+- Echte 3D-Verfahren nur bei funktionalem/didaktischem Mehrwert (hier nicht nötig: hochwertige Präparat-Illustrationen + präzise 2D-Kinematik und Querschnitt sind klarer und robuster).
+
+## Stand
+- 21.12.2026: Vollständig umgesetzt und geprüft.
+  - Alle drei Präparat-Illustrationen inhaltlich zugeordnet und per Koordinatenraster kalibriert.
+  - Drei Stationen (Anatomie entdecken, Bewegung verstehen inkl. Roll-Gleit-Kinematik & Seitenpräparat-Vergleich, Belastung und Menisken inkl. $p = F/A$ & Keil-Querschnitt), drei Übungen, sieben „Stimmt das?“-Karten mit Modell-Sprung und Modellgrenzen-Dialog umgesetzt.
+  - Automatisierte Tests (`node tests/biomechanics.test.mjs`: 8/8 bestanden) sowie visuelle und funktionale Browserprüfung in Headless Chrome bei 1180×820 (Desktop/iPad quer), 820×1180 (iPad hoch) und 390×844 (Smartphone): 0 JS-Fehler, kein horizontaler Overflow, alle Bedienelemente ≥ 44 px.
+  - Veröffentlicht im GitHub-Repository `hinnerk-1/kniegelenk-3d` mit GitHub Pages.

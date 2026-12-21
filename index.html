@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="only light">
+  <meta name="darkreader-lock">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6eee5">
+  <meta name="description" content="Interaktives anatomisches Lernmodell des Kniegelenks für die Sekundarstufe I: Anatomie entdecken, Beugen und Strecken mit Roll-Gleit-Spiel sowie Lastverteilung durch die Menisken.">
+  <title>Das Kniegelenk · Naturwissenschaftliches Lernmodell</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <div class="brand">Das Kniegelenk<span aria-hidden="true"></span></div>
+      <div class="top-actions">
+        <button id="limits" type="button" class="quiet">Modellgrenzen</button>
+        <button id="learn" type="button" aria-expanded="false" aria-controls="lesson-nav">Lernweg</button>
+        <button id="reset" type="button">Zurücksetzen</button>
+        <button id="prev-lesson" type="button" hidden>‹ Zurück</button>
+        <button id="next-lesson" type="button" class="primary">Weiter: Bewegung verstehen ›</button>
+      </div>
+    </header>
+
+    <aside id="lesson-nav" class="lesson-nav" hidden aria-label="Lernweg-Menü">
+      <div class="lesson-head">
+        <strong>Entdecke das Kniegelenk</strong>
+        <button id="close-learn" type="button">Schließen</button>
+      </div>
+      <nav id="lesson-list" class="lesson-list" aria-label="Lernweg"></nav>
+    </aside>
+
+    <div class="headline">
+      <h1 id="question" tabindex="-1">Was hält dein Knie zusammen?</h1>
+      <p id="subtitle">Tippe eine Struktur am Präparat an und unterscheide Knochen, Knorpel, Sehnen und Bänder.</p>
+    </div>
+
+    <!-- STATION 1: Anatomie entdecken -->
+    <section id="anatomie" class="view" aria-label="Anatomie entdecken">
+      <div class="museum">
+        <figure class="exhibit">
+          <div id="anatomy-stage" class="specimen anatomy-stage">
+            <img id="anatomy-image" class="plate-image" src="assets/knie-haupt.jpg" alt="Anatomisches Präparat eines rechten Kniegelenks in Dreiviertelansicht mit Oberschenkelknochen, Schienbein, Wadenbein, Kniescheibe, Gelenkknorpel, Menisken, Kreuzbändern, Seitenbändern sowie Streckmuskel und Sehnen." width="2000" height="1333" draggable="false">
+            <svg id="anatomy-leaders" class="overlay" aria-hidden="true"></svg>
+            <div id="anatomy-pins" class="pin-layer"></div>
+            <div class="stage-hint">Dreiviertelansicht · Struktur antippen</div>
+          </div>
+          <figcaption>Anatomisches Lehrpräparat · Rechtes Knie von vorn-außen (KI-Illustration)</figcaption>
+        </figure>
+
+        <aside class="side" aria-label="Strukturdetails">
+          <div class="field">
+            <label for="structure-select">Struktur auswählen</label>
+            <select id="structure-select"></select>
+          </div>
+
+          <div class="specimen-info" aria-live="polite">
+            <div class="info-head">
+              <span id="structure-swatch" class="swatch-bar" aria-hidden="true"></span>
+              <div>
+                <span id="structure-category" class="meta-tag"></span>
+                <h2 id="structure-title">Kreuzbänder</h2>
+              </div>
+            </div>
+            <p id="structure-info"></p>
+            <p id="structure-distinction" class="distinction-note" hidden></p>
+          </div>
+
+          <div class="side-actions">
+            <button id="toggle-labels" type="button" aria-pressed="false">Alle Beschriftungen</button>
+            <button id="structure-explore" type="button" class="primary">Im Bewegungsmodell ansehen ›</button>
+          </div>
+
+          <div class="compare-strip" aria-label="Merksatz Sehne und Band">
+            <div><strong>Sehne</strong><span>Muskel ↔ Knochen · überträgt Zugkraft</span></div>
+            <div><strong>Band</strong><span>Knochen ↔ Knochen · stabilisiert das Gelenk</span></div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="observation">
+        <details id="tendon-exercise">
+          <summary>Übung: Sehne oder Band?</summary>
+          <p class="small">Ordne jede Aufgabe im Kniegelenk zu. Achte darauf, was miteinander verbunden wird.</p>
+          <div class="exercise-box">
+            <p id="tvl-count" class="small"></p>
+            <p id="tvl-prompt" class="exercise-prompt"></p>
+            <div class="choices" role="group" aria-labelledby="tvl-prompt">
+              <button type="button" data-tvl="sehne">Sehne (Muskel ↔ Knochen)</button>
+              <button type="button" data-tvl="band">Band (Knochen ↔ Knochen)</button>
+            </div>
+            <p id="tvl-feedback" class="feedback" role="status"></p>
+            <div class="choices exercise-nav">
+              <button type="button" id="tvl-prev">‹ Vorige Frage</button>
+              <button type="button" id="tvl-next">Nächste Frage ›</button>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- STATION 2: Bewegung verstehen -->
+    <section id="bewegung" class="view" aria-label="Bewegung verstehen" hidden>
+      <div class="museum experiment">
+        <figure class="exhibit">
+          <div class="view-bar">
+            <div class="segments" role="group" aria-label="Darstellungsart der Seitenansicht">
+              <button type="button" data-motion-mode="dynamic" aria-pressed="true">Funktionsmodell</button>
+              <button type="button" data-motion-mode="specimen" aria-pressed="false">Seitenpräparat (0°)</button>
+            </div>
+            <span id="motion-phase" class="phase-tag" aria-live="polite">Voll gestreckt (Standphase)</span>
+          </div>
+
+          <div id="motion-dynamic-wrap" class="specimen motion-stage">
+            <svg id="motion-svg" viewBox="0 0 640 520" role="img" aria-label="Bewegliche seitliche Funktionsdarstellung des Kniegelenks. Vorn links Streckmuskel und Kniescheibe, hinten rechts Beugemuskulatur, mittig Oberschenkelrolle, Meniskus, Kreuz- und Seitenbänder sowie Schien- und Wadenbein."></svg>
+          </div>
+
+          <div id="motion-specimen-wrap" class="specimen anatomy-stage" hidden>
+            <img id="side-specimen-image" class="plate-image" src="assets/knie-seite.jpg" alt="Seitliche Ansicht des gestreckten Kniegelenks mit Streckmuskel und Kniescheibe vorn links, Beugemuskulatur und Wadenmuskel hinten rechts sowie Außenband und Meniskus." width="2000" height="1333" loading="lazy" draggable="false">
+            <svg id="side-leaders" class="overlay" aria-hidden="true"></svg>
+            <div id="side-pins" class="pin-layer"></div>
+            <div class="stage-hint">Seitenpräparat (0° Streckung) · Vergleichsgrundlage</div>
+          </div>
+
+          <figcaption id="motion-caption">Funktionsmodell in Seitenansicht · Ziehe am Unterschenkel oder nutze den Regler</figcaption>
+          <div class="graphic-legend" aria-label="Farblegende Bewegungsmodell">
+            <span class="key key-muscle">Aktiver Muskel</span>
+            <span class="key key-tendon">Sehnenzug</span>
+            <span class="key key-ligament">Bänder</span>
+            <span class="key key-contact">Kontaktpunkt (Roll-Gleit)</span>
+          </div>
+        </figure>
+
+        <aside class="side controls" aria-label="Kniebewegung steuern">
+          <div class="field">
+            <div class="field-head">
+              <label for="flexion-range">Beugewinkel</label>
+              <output id="flexion-value" class="numeric" for="flexion-range">0°</output>
+            </div>
+            <input id="flexion-range" type="range" min="0" max="130" step="1" value="0" aria-describedby="flexion-help">
+            <div class="range-ends" aria-hidden="true"><span>0° Gestreckt</span><span>130° Tief gebeugt</span></div>
+            <p id="flexion-help" class="sr-only">Mit den Pfeiltasten oder durch Ziehen das Knie zwischen 0 Grad Streckung und 130 Grad Beugung verstellen.</p>
+          </div>
+
+          <div class="field">
+            <span class="field-label">Alltagsstellungen</span>
+            <div id="motion-presets" class="preset-grid" role="group" aria-label="Alltagsstellungen wählen"></div>
+          </div>
+
+          <div class="action-row">
+            <button id="btn-play-motion" type="button" class="primary">Bewegung abspielen</button>
+            <button id="btn-show-bands" type="button" aria-pressed="true">Bänder &amp; Kontakt</button>
+          </div>
+
+          <p id="motion-note" class="context-note" aria-live="polite"></p>
+
+          <div class="readouts" aria-label="Beobachtungswerte im Gelenk">
+            <div class="readout-block">
+              <div class="readout-title">
+                <strong>Roll-Gleit-Spiel</strong>
+                <span id="roll-glide-text" class="numeric">62 % Rollen · 38 % Gleiten</span>
+              </div>
+              <div class="split-meter" aria-hidden="true">
+                <span id="roll-bar"></span>
+              </div>
+              <p id="roll-glide-hint" class="small">Zu Beginn überwiegt das Rollen; ab ca. 25° gleitet die Rolle zunehmend, damit sie nicht nach hinten abrutscht.</p>
+            </div>
+
+            <div class="readout-block">
+              <strong>Muskeln (Gegenspieler)</strong>
+              <div class="mini-bars">
+                <div><span>Strecker (vorn)</span><div class="meter"><span id="quad-meter"></span></div></div>
+                <div><span>Beuger (hinten)</span><div class="meter"><span id="ham-meter"></span></div></div>
+              </div>
+            </div>
+
+            <div class="readout-block">
+              <strong>Bandstabilisierung</strong>
+              <div class="mini-bars">
+                <div><span>Seitenbänder</span><div class="meter"><span id="collat-meter"></span></div></div>
+                <div><span>Kreuzbänder</span><div class="meter"><span id="cruciate-meter"></span></div></div>
+              </div>
+              <p id="rotation-note" class="small"></p>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="observation">
+        <h2>Spüre deine eigene Kniescheibe</h2>
+        <p>Setze dich auf einen Stuhl und lege eine Hand locker auf deine Kniescheibe. Strecke und beuge dein Bein langsam. Du spürst, wie die Kniescheibe in ihrer Rinne gleitet und vorn der Oberschenkelmuskel fest wird.</p>
+
+        <details id="sequence-exercise">
+          <summary>Übung: Bringe das Strecken beim Aufstehen in die richtige Reihenfolge</summary>
+          <p class="small">Was startet die Bewegung beim Treppensteigen oder Aufstehen aus der Kniebeuge? Wähle die Schritte nacheinander aus.</p>
+          <ol id="seq-ordered" class="ordered" aria-label="Deine Reihenfolge"></ol>
+          <div id="seq-choices" class="choices"></div>
+          <p id="seq-feedback" class="feedback" role="status"></p>
+          <button id="seq-retry" type="button" hidden>Erneut versuchen</button>
+        </details>
+      </div>
+    </section>
+
+    <!-- STATION 3: Belastung und Menisken -->
+    <section id="belastung" class="view" aria-label="Belastung und Menisken" hidden>
+      <div class="museum experiment">
+        <figure class="exhibit">
+          <div id="meniscus-stage" class="specimen meniscus-stage">
+            <img id="meniscus-image" class="plate-image" src="assets/knie-meniskus.jpg" alt="Aufsicht auf das Schienbeinplateau von schräg oben mit O-förmigem Außenmeniskus links, C-förmigem Innenmeniskus rechts, glänzendem Gelenkknorpel, Kreuzband-Ansätzen und Wadenbein." width="2000" height="1333" loading="lazy" draggable="false">
+            <svg id="meniscus-overlay" class="overlay" viewBox="0 0 1000 667" aria-hidden="true"></svg>
+            <div id="meniscus-pins" class="pin-layer"></div>
+            <div class="stage-hint">Schienbeinplateau von oben · Druckverteilung &amp; Menisken</div>
+          </div>
+          <figcaption>Meniskusansicht · Links O-förmiger Außenmeniskus, rechts C-förmiger Innenmeniskus</figcaption>
+
+          <div class="wedge-panel">
+            <div class="wedge-head">
+              <strong>Warum vergrößern Menisken die Auflagefläche? (Querschnitt-Schema)</strong>
+              <span id="wedge-state" class="small">Keilform gleicht runde Rolle und flaches Plateau aus</span>
+            </div>
+            <svg id="wedge-svg" viewBox="0 0 560 176" role="img" aria-label="Schematischer Querschnitt: Eine abgerundete Oberschenkelrolle liegt auf dem flachen Schienbeinplateau. Keilförmige Menisken an den Rändern vergrößern die Kontaktfläche und verteilen die Kraftpfeile."></svg>
+          </div>
+        </figure>
+
+        <aside class="side controls" aria-label="Belastung und Kontaktfläche steuern">
+          <div class="field">
+            <span class="field-label">Alltagssituation (60-kg-Modellperson)</span>
+            <div id="load-presets" class="preset-grid" role="group" aria-label="Alltagsbelastung wählen"></div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="force-range">Kraft F</label>
+              <output id="force-value" class="numeric" for="force-range">1.200 N (2,0×)</output>
+            </div>
+            <input id="force-range" type="range" min="300" max="3000" step="100" value="1200">
+            <div class="range-ends" aria-hidden="true"><span>300 N (Stehen)</span><span>3.000 N (Sprung)</span></div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="area-range">Kontaktfläche A</label>
+              <output id="area-value" class="numeric" for="area-range">8,0 cm²</output>
+            </div>
+            <input id="area-range" type="range" min="2" max="8" step="0.5" value="8">
+            <div class="range-ends" aria-hidden="true"><span>2,0 cm² (klein)</span><span>8,0 cm² (Menisken intakt)</span></div>
+            <div class="choices" role="group" aria-label="Kontaktfläche schnell wählen">
+              <button type="button" id="area-full" aria-pressed="true">Mit Menisken (8 cm²)</button>
+              <button type="button" id="area-small" aria-pressed="false">Kleine Fläche (2 cm²)</button>
+            </div>
+          </div>
+
+          <div class="pressure-box" aria-live="polite">
+            <div class="pressure-formula">
+              <span class="small">Vereinfachtes Modell: p = F / A</span>
+              <strong id="pressure-readout" class="pressure-big numeric">150 N/cm²</strong>
+            </div>
+            <p id="pressure-equation" class="small numeric">1.200 N ÷ 8,0 cm² = 150 N/cm²</p>
+            <div class="meter pressure-bar" aria-hidden="true"><span id="pressure-meter"></span></div>
+            <p id="pressure-compare" class="compare-result"></p>
+            <p class="model-caveat">Hinweis: Gleichmäßige ebene Flächenpressung als Modell. Keine medizinischen Grenzwerte.</p>
+          </div>
+
+          <div class="specimen-info compact" aria-live="polite">
+            <h2 id="meniscus-title">Innenmeniskus</h2>
+            <p id="meniscus-info"></p>
+          </div>
+        </aside>
+      </div>
+
+      <div class="observation">
+        <p id="load-context" aria-live="polite"></p>
+        <details id="pressure-exercise">
+          <summary>Übung: Vorhersagen und mit p = F / A prüfen</summary>
+          <div class="exercise-box">
+            <p id="load-q-text" class="exercise-prompt">Beim Gehen wirkt im Modell eine Kraft von 1.200 N. Die Kontaktfläche halbiert sich von 8 cm² auf 4 cm². Was passiert mit dem mittleren Flächendruck?</p>
+            <div class="choices" role="group" aria-labelledby="load-q-text">
+              <button type="button" data-load-ans="half">Er halbiert sich</button>
+              <button type="button" data-load-ans="same">Er bleibt gleich</button>
+              <button type="button" data-load-ans="double">Er verdoppelt sich</button>
+            </div>
+            <p id="load-q-feedback" class="feedback" role="status"></p>
+            <button type="button" id="load-q-apply" class="quiet">Einstellung (1.200 N · 4 cm²) im Modell zeigen ›</button>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Interaktive „Stimmt das?“-Karten an jeder Station zugänglich -->
+    <details id="quiz" class="quiz">
+      <summary>Stimmt das? – Typische Vorstellungen prüfen</summary>
+      <div class="quiz-card">
+        <p id="quiz-count" class="small"></p>
+        <h2 id="quiz-statement" tabindex="-1"></h2>
+        <div class="choices" role="group" aria-labelledby="quiz-statement">
+          <button type="button" data-answer="true">Stimmt</button>
+          <button type="button" data-answer="false">Stimmt nicht</button>
+        </div>
+        <p id="quiz-feedback" class="feedback" role="status"></p>
+        <div class="quiz-foot">
+          <button type="button" id="quiz-check" class="quiet" hidden></button>
+          <div class="choices quiz-nav">
+            <button type="button" id="prev-card">‹ Vorige Karte</button>
+            <button type="button" id="next-card">Nächste Karte ›</button>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <footer class="foot-nav">
+      <button id="foot-prev" type="button" hidden></button>
+      <span class="foot-note">Interaktives Lernmodell · Sekundarstufe I</span>
+      <button id="foot-next" type="button" class="primary">Weiter: Bewegung verstehen ›</button>
+    </footer>
+
+    <dialog id="limits-dialog" aria-labelledby="limits-title">
+      <h2 id="limits-title">Was das Modell vereinfacht</h2>
+      <ul>
+        <li>Die drei Präparatansichten sind KI-generierte schematische Illustrationen derselben Serie, keine medizinischen Aufnahmen. Zur Übersichtlichkeit sind Gelenkkapsel, Haut und umliegendes Gewebe entfernt.</li>
+        <li>Das Bewegungsmodell zeigt die Beugung in einer Ebene von 0° bis 130° (ohne Überstreckung). Die geringe Innen- und Außendrehung im gebeugten Zustand wird erklärt, nicht räumlich gedreht.</li>
+        <li>Das Roll-Gleit-Spiel und die Bandspannungen sind vereinfachte kinematische Zusammenhänge. In einem echten Knie wirken zusätzlich dreidimensionale Gelenkflächen, Muskelspannung und Gelenkflüssigkeit zusammen.</li>
+        <li>Das Lastverteilungsmodell nutzt die physikalische Grundgleichung <strong>p = F / A</strong> für eine 60-kg-Modellperson mit gerundeten Beispielkräften und gleichmäßiger Flächenpressung. Es enthält bewusst <strong>keine medizinischen Grenzwerte</strong> und ersetzt keine ärztliche Beratung.</li>
+      </ul>
+      <form method="dialog"><button class="primary" autofocus>Verstanden</button></form>
+    </dialog>
+
+    <noscript>
+      <p class="noscript">Für die interaktive Auswahl der Strukturen, die Kniebewegung und das Lastmodell muss JavaScript aktiviert sein.</p>
+    </noscript>
+  </main>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
