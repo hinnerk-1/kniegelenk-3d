@@ -5,11 +5,9 @@ import {
   MENISCUS_STRUCTURES,
   MOTION_HINTS,
   MOTION_PRESETS,
-  MOTION_SEQUENCE,
-  QUIZ_CARDS,
+  MODEL_FACTS,
   SIDE_SPECIMEN_PINS,
   STATIONS,
-  TENDON_VS_LIGAMENT_TASKS,
 } from './src/content.mjs';
 import { MAX_AREA_CM2, MAX_FLEXION_DEG, MIN_AREA_CM2, kneeKinematics, meniscusLoad } from './src/biomechanics.mjs';
 import { createSpecimenStage, createStaticPinOverlay } from './src/anatomy-view.js';
@@ -112,7 +110,7 @@ function goToStation(id, { focus = true, scrollTop = true } = {}) {
   $('foot-next').textContent = hasNext ? `Weiter: ${nextTitle} ›` : 'Zurück zum Start: Anatomie ›';
 
   setMenuOpen(false);
-  showQuizCard(station.defaultCard);
+  renderFacts(id);
 
   requestAnimationFrame(() => {
     if (id === 'anatomie') anatomyStage.refresh();
@@ -399,50 +397,6 @@ for (const btn of document.querySelectorAll('[data-view3d]')) {
   btn.addEventListener('click', () => setView3d(btn.dataset.view3d));
 }
 
-// Übung 1: Sehne oder Band?
-let tvlIndex = 0;
-const tvlAnswers = new Map();
-
-function renderTvlTask() {
-  const task = TENDON_VS_LIGAMENT_TASKS[tvlIndex];
-  const chosen = tvlAnswers.get(tvlIndex);
-  $('tvl-count').textContent = `Aufgabe ${tvlIndex + 1} von ${TENDON_VS_LIGAMENT_TASKS.length}`;
-  $('tvl-prompt').textContent = task.prompt;
-  $('tvl-prev').disabled = tvlIndex === 0;
-  $('tvl-next').disabled = tvlIndex === TENDON_VS_LIGAMENT_TASKS.length - 1;
-
-  for (const btn of document.querySelectorAll('[data-tvl]')) {
-    btn.setAttribute('aria-pressed', String(btn.dataset.tvl === chosen));
-  }
-
-  const fb = $('tvl-feedback');
-  if (!chosen) {
-    fb.textContent = '';
-    fb.classList.remove('is-hint');
-  } else if (chosen === task.answer) {
-    fb.textContent = `Richtig. ${task.feedback}`;
-    fb.classList.remove('is-hint');
-  } else {
-    fb.textContent = `Noch nicht ganz. ${task.feedback}`;
-    fb.classList.add('is-hint');
-  }
-}
-
-for (const btn of document.querySelectorAll('[data-tvl]')) {
-  btn.addEventListener('click', () => {
-    tvlAnswers.set(tvlIndex, btn.dataset.tvl);
-    renderTvlTask();
-  });
-}
-$('tvl-prev').addEventListener('click', () => {
-  tvlIndex = Math.max(0, tvlIndex - 1);
-  renderTvlTask();
-});
-$('tvl-next').addEventListener('click', () => {
-  tvlIndex = Math.min(TENDON_VS_LIGAMENT_TASKS.length - 1, tvlIndex + 1);
-  renderTvlTask();
-});
-
 // --- Station 2: Bewegung verstehen ---
 const motionView = createMotionView($('motion-svg'), {
   onAngleChange(nextAngle, fromUser) {
@@ -473,7 +427,7 @@ function setMotionMode(mode) {
   }
   $('motion-caption').textContent =
     mode === 'dynamic'
-      ? 'Funktionsmodell in Seitenansicht · Ziehe am Unterschenkel oder nutze den Regler'
+      ? 'Funktionsmodell in Seitenansicht · Unterschenkel ziehen oder Regler nutzen'
       : mode === '3d'
         ? '3D-Modell · Rechtes Knie, frei drehbar'
         : 'Seitliches Lehrpräparat (0° Streckung) · Ausgangspunkt für das bewegliche Funktionsmodell';
@@ -678,56 +632,6 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && motionPlaying) stopMotionPlayback();
 });
 
-// Übung 2: Reihenfolge beim Strecken
-let seqProgress = 0;
-
-function resetSequence() {
-  seqProgress = 0;
-  $('seq-ordered').replaceChildren();
-  $('seq-feedback').textContent = '';
-  $('seq-feedback').classList.remove('is-hint');
-  $('seq-retry').hidden = true;
-  for (const btn of $('seq-choices').children) btn.hidden = false;
-}
-
-function initSequenceExercise() {
-  const order = [2, 0, 3, 1];
-  for (const idx of order) {
-    const item = MOTION_SEQUENCE[idx];
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.textContent = item.label;
-    btn.addEventListener('click', () => {
-      const expected = MOTION_SEQUENCE[seqProgress];
-      const fb = $('seq-feedback');
-      if (item.id !== expected.id) {
-        fb.textContent =
-          seqProgress === 0
-            ? 'Beginne mit dem Auslöser: Was erzeugt überhaupt die Zugkraft?'
-            : 'Dieser Schritt folgt später. Was passiert direkt nach dem letzten gewählten Schritt?';
-        fb.classList.add('is-hint');
-        return;
-      }
-      const li = document.createElement('li');
-      li.textContent = item.label;
-      $('seq-ordered').append(li);
-      btn.hidden = true;
-      seqProgress++;
-      const done = seqProgress === MOTION_SEQUENCE.length;
-      fb.textContent = `Richtig. ${item.explanation}${done ? ' Die Wirkungskette ist vollständig!' : ''}`;
-      fb.classList.remove('is-hint');
-      $('seq-retry').hidden = !done;
-      const nextFocus = [...$('seq-choices').children].find((c) => !c.hidden) ?? $('seq-retry');
-      nextFocus.focus({ preventScroll: true });
-    });
-    $('seq-choices').append(btn);
-  }
-  $('seq-retry').addEventListener('click', () => {
-    resetSequence();
-    $('seq-choices').firstElementChild?.focus({ preventScroll: true });
-  });
-}
-
 // --- Station 3: Belastung und Menisken ---
 const loadView = createLoadView({
   stage: $('meniscus-stage'),
@@ -797,7 +701,7 @@ function updateLoadUI(customNote = null) {
   $('load-context').textContent =
     customNote ??
     matchedPreset?.note ??
-    'Vergleiche: Dieselbe Kraft F erzeugt bei kleinerer Kontaktfläche A einen deutlich höheren Flächendruck p = F / A.';
+    'Zum Vergleich: Dieselbe Kraft F erzeugt bei kleinerer Kontaktfläche A einen deutlich höheren Flächendruck p = F / A.';
 }
 
 $('force-range').addEventListener('input', (e) => {
@@ -820,79 +724,31 @@ $('area-small').addEventListener('click', () => {
   updateLoadUI();
 });
 
-// Übung 3: Druckvorhersage
-for (const btn of document.querySelectorAll('[data-load-ans]')) {
-  btn.addEventListener('click', () => {
-    const choice = btn.dataset.loadAns;
-    for (const b of document.querySelectorAll('[data-load-ans]')) {
-      b.setAttribute('aria-pressed', String(b === btn));
-    }
-    const fb = $('load-q-feedback');
-    if (choice === 'double') {
-      fb.textContent =
-        'Richtig! Bei gleicher Kraft F (1.500 N) und halber Fläche A (4 cm² statt 8 cm²) steigt der Druck p = F / A von 187,5 N/cm² auf 375 N/cm² – genau das Doppelte.';
-      fb.classList.remove('is-hint');
-    } else {
-      fb.textContent =
-        'Überprüfe mit p = F / A: Wenn sich dieselbe Kraft von 1.500 N auf halb so viel Fläche verteilt, muss jeder Quadratzentimeter doppelt so viel Kraft tragen.';
-      fb.classList.add('is-hint');
-    }
-  });
+// --- Fehlvorstellungen, im Modell aufgelöst ---
+function renderFacts(stationId) {
+  const items = MODEL_FACTS.filter((f) => f.station === stationId);
+  $('facts').hidden = !items.length;
+  $('facts-list').replaceChildren(...items.map((f) => {
+    const li = document.createElement('li');
+    const head = document.createElement('strong');
+    head.textContent = f.fact;
+    const text = document.createElement('p');
+    text.textContent = f.explanation;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'quiet';
+    btn.textContent = `${f.showLabel} ›`;
+    btn.addEventListener('click', () => showInModel(f.action));
+    li.append(head, text, btn);
+    return li;
+  }));
 }
 
-$('load-q-apply').addEventListener('click', () => {
-  forceN = 1500;
-  areaCm2 = 4.0;
-  updateLoadUI('Prüfung im Modell: 1.500 N auf 4,0 cm² ergeben 375 N/cm² – doppelt so viel wie auf 8,0 cm².');
-  $('meniscus-stage').scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'center' });
-});
-
-// --- „Stimmt das?“-Karten ---
-let quizIndex = 0;
-const quizAnswers = new Map();
-
-function showQuizCard(index) {
-  quizIndex = Math.max(0, Math.min(QUIZ_CARDS.length - 1, index));
-  const card = QUIZ_CARDS[quizIndex];
-  $('quiz-count').textContent = `Karte ${quizIndex + 1} von ${QUIZ_CARDS.length}`;
-  $('quiz-statement').textContent = card.statement;
-  $('prev-card').disabled = quizIndex === 0;
-  $('next-card').disabled = quizIndex === QUIZ_CARDS.length - 1;
-  renderQuizFeedback();
-}
-
-function renderQuizFeedback() {
-  const card = QUIZ_CARDS[quizIndex];
-  const answer = quizAnswers.get(quizIndex);
-  const fb = $('quiz-feedback');
-  const checkBtn = $('quiz-check');
-
-  for (const btn of document.querySelectorAll('[data-answer]')) {
-    btn.setAttribute('aria-pressed', String(String(answer) === btn.dataset.answer));
-  }
-
-  if (answer === undefined) {
-    fb.textContent = '';
-    fb.classList.remove('is-hint');
-    checkBtn.hidden = true;
-    return;
-  }
-
-  const right = answer === card.correct;
-  fb.textContent = `${right ? 'Richtig.' : 'Überlege noch einmal.'} ${card.explanation}`;
-  fb.classList.toggle('is-hint', !right);
-
-  checkBtn.textContent = `${card.checkLabel} ›`;
-  checkBtn.hidden = false;
-  checkBtn.onclick = () => applyQuizAction(card.action);
-}
-
-function applyQuizAction(action) {
-  if (!action) return;
-  $('quiz').open = false;
-  goToStation(action.station);
+function showInModel(action) {
+  window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
   if (action.structure) selectAnatomyStructure(action.structure);
   if (action.angle !== undefined) {
+    stopMotionPlayback();
     setMotionMode('dynamic');
     motionSituation = 'koerpergewicht';
     animateAngleTo(action.angle);
@@ -903,22 +759,6 @@ function applyQuizAction(action) {
     updateLoadUI();
   }
 }
-
-for (const btn of document.querySelectorAll('[data-answer]')) {
-  btn.addEventListener('click', () => {
-    quizAnswers.set(quizIndex, btn.dataset.answer === 'true');
-    renderQuizFeedback();
-  });
-}
-
-$('prev-card').addEventListener('click', () => {
-  showQuizCard(quizIndex - 1);
-  $('quiz-statement').focus({ preventScroll: true });
-});
-$('next-card').addEventListener('click', () => {
-  showQuizCard(quizIndex + 1);
-  $('quiz-statement').focus({ preventScroll: true });
-});
 
 // --- Globale Kopfzeilen- & Fußzeilen-Aktionen ---
 $('learn').addEventListener('click', () => {
@@ -963,10 +803,6 @@ $('reset').addEventListener('click', () => {
     setAnatomyLayer('alle');
     setSpecimenMode('bild');
     selectAnatomyStructure('kreuzbaender');
-    tvlIndex = 0;
-    tvlAnswers.clear();
-    renderTvlTask();
-    $('tendon-exercise').open = false;
   } else if (id === 'bewegung') {
     stopMotionPlayback();
     setMotionMode('dynamic');
@@ -977,29 +813,19 @@ $('reset').addEventListener('click', () => {
     motionSituation = 'koerpergewicht';
     $('btn-show-bands').setAttribute('aria-pressed', 'true');
     setFlexionAngle(0);
-    resetSequence();
-    $('sequence-exercise').open = false;
   } else {
     forceN = 1500;
     areaCm2 = 8.0;
     selectMeniscusStructure('innenmeniskus');
     updateLoadUI();
-    for (const b of document.querySelectorAll('[data-load-ans]')) b.setAttribute('aria-pressed', 'false');
-    $('load-q-feedback').textContent = '';
-    $('pressure-exercise').open = false;
   }
-  quizAnswers.clear();
-  showQuizCard(STATIONS[currentStationIndex].defaultCard);
-  $('quiz').open = false;
   setMenuOpen(false);
 });
 
 // --- Initialisierung ---
 buildLessonMenu();
 initAnatomyControls();
-renderTvlTask();
 initMotionPresets();
-initSequenceExercise();
 updateMotionUI();
 initLoadPresets();
 selectMeniscusStructure(selectedMeniscusId);

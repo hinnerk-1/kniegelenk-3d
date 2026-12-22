@@ -6,25 +6,22 @@ export const STATIONS = [
     id: 'anatomie',
     title: 'Anatomie entdecken',
     question: 'Was hält dein Knie zusammen?',
-    subtitle: 'Tippe eine Struktur am Präparat an und unterscheide Knochen, Knorpel, Sehnen und Bänder.',
+    subtitle: 'Knochen, Knorpel, Sehnen und Bänder – jede Struktur am Präparat lässt sich antippen.',
     desc: 'Aufbau, Sehnen & Bänder',
-    defaultCard: 0,
   },
   {
     id: 'bewegung',
     title: 'Bewegung verstehen',
     question: 'Wie arbeitet dein Knie beim Beugen und Strecken?',
-    subtitle: 'Beuge und strecke das Knie und beobachte Muskeln, Sehnen, Kniescheibe, Bänder und das Roll-Gleit-Spiel.',
+    subtitle: 'Muskeln, Sehnen, Kniescheibe und Bänder beim Beugen und Strecken – der Unterschenkel lässt sich ziehen.',
     desc: 'Gegenspieler & Roll-Gleit-Spiel',
-    defaultCard: 1,
   },
   {
     id: 'belastung',
     title: 'Belastung und Menisken',
     question: 'Warum verteilt ein Meniskus die Kraft?',
-    subtitle: 'Verändere Belastung und Kontaktfläche und vergleiche, wie sich der Flächendruck verändert.',
+    subtitle: 'Wie Kraft und Kontaktfläche den Druck im Knie bestimmen: p = F / A.',
     desc: 'Menisken & Lastverteilung (p = F / A)',
-    defaultCard: 4,
   },
 ];
 
@@ -138,29 +135,6 @@ export const ANATOMY_STRUCTURES = [
 ];
 
 // Kurze Zuordnungsübung direkt bei Station 1 (Sehne vs. Band)
-export const TENDON_VS_LIGAMENT_TASKS = [
-  {
-    prompt: 'Überträgt die Zugkraft des Oberschenkelstreckers über die Kniescheibe auf das Schienbein.',
-    answer: 'sehne',
-    feedback: 'Das ist eine Sehne (Quadrizeps- und Kniescheibensehne): Sie verbindet Muskel mit Knochen und überträgt Zugkraft.',
-  },
-  {
-    prompt: 'Verhindert mitten im Gelenk, dass das Schienbein nach vorn oder hinten wegrutscht.',
-    answer: 'band',
-    feedback: 'Das sind Bänder (Kreuzbänder): Sie verbinden Knochen direkt mit Knochen und stabilisieren das Gelenk.',
-  },
-  {
-    prompt: 'Sichert das gestreckte Knie an der Innen- und Außenseite gegen seitliches Wegknicken.',
-    answer: 'band',
-    feedback: 'Das sind die Seitenbänder: Sie verbinden Oberschenkelknochen mit Schien- bzw. Wadenbein.',
-  },
-  {
-    prompt: 'Verbindet die hintere Oberschenkelmuskulatur mit dem Unterschenkel, damit das Knie gebeugt werden kann.',
-    answer: 'sehne',
-    feedback: 'Das ist eine Sehne: Immer wenn ein Muskel an einem Knochen zieht, überträgt eine Sehne die Kraft.',
-  },
-];
-
 // Alltagsstellungen für Station 2 (Bewegung verstehen)
 // situation: Trägt das Bein das Körpergewicht oder wird der Unterschenkel frei angehoben?
 export const MOTION_PRESETS = [
@@ -223,30 +197,6 @@ export const SIDE_SPECIMEN_PINS = [
   { name: 'Beugemuskulatur', anchor: [0.63, 0.24], side: 'right' },
   { name: 'Außenband', anchor: [0.545, 0.52], side: 'right' },
   { name: 'Meniskus', anchor: [0.50, 0.58], side: 'right' },
-];
-
-// Reihenfolge-Übung für Station 2 (Aufstehen aus der Kniebeuge / Treppensteigen)
-export const MOTION_SEQUENCE = [
-  {
-    id: 'muskel',
-    label: 'Oberschenkelstrecker zieht sich zusammen',
-    explanation: 'Am Anfang steht immer die aktive Muskelarbeit: Nur Muskeln können sich zusammenziehen.',
-  },
-  {
-    id: 'sehne',
-    label: 'Quadrizeps- und Kniescheibensehne übertragen den Zug',
-    explanation: 'Die zugfesten Sehnen leiten die Muskelkraft ohne starkes Dehnen weiter.',
-  },
-  {
-    id: 'patella',
-    label: 'Kniescheibe lenkt die Kraft über die Gleitrinne um',
-    explanation: 'Als Umlenkrolle vergrößert die Kniescheibe den Hebelarm für das Strecken.',
-  },
-  {
-    id: 'streckung',
-    label: 'Unterschenkel streckt sich, Bänder führen die Bewegung',
-    explanation: 'Schien- und Wadenbein schwingen nach vorn; Kreuz- und Seitenbänder halten das Gelenk in der Bahn.',
-  },
 ];
 
 // Station 3: Interaktive Strukturen auf der Meniskusansicht (assets/knie-meniskus.jpg)
@@ -313,55 +263,56 @@ export const LOAD_PRESETS = [
   },
 ];
 
-// Interaktive „Stimmt das?“-Karten (mit direktem Rücksprung ins Modell zum Überprüfen!)
-export const QUIZ_CARDS = [
+// Fehlvorstellungen, aufgelöst im Modell: Sachaussage je Station; „Im Modell zeigen“
+// stellt den Zustand her, der sie sichtbar macht.
+export const MODEL_FACTS = [
   {
-    statement: 'Sehnen und Bänder sind dasselbe – beide halten einfach Knochen zusammen.',
-    correct: false,
-    explanation: 'Sehnen verbinden Muskeln mit Knochen und übertragen aktive Muskelkraft. Bänder verbinden Knochen mit Knochen und stabilisieren das Gelenk passiv.',
-    checkLabel: 'Im Hauptpräparat prüfen',
+    station: 'anatomie',
+    fact: 'Sehnen und Bänder sind verschieden.',
+    explanation: 'Sehnen verbinden Muskel mit Knochen und übertragen dessen Zugkraft. Bänder verbinden Knochen mit Knochen und halten das Gelenk stabil.',
+    showLabel: 'Muskeln und Sehnen zeigen',
     action: { station: 'anatomie', structure: 'muskeln_sehnen' },
   },
   {
-    statement: 'Das Kniegelenk funktioniert genau wie ein einfaches Türscharnier mit fester Drehachse.',
-    correct: false,
-    explanation: 'Die Oberschenkelrollen rollen zuerst und gleiten dann über das Schienbeinplateau. Außerdem lässt sich das gebeugte Knie leicht drehen – es ist ein Drehscharniergelenk.',
-    checkLabel: 'Roll-Gleit-Bewegung ansehen',
+    station: 'bewegung',
+    fact: 'Das Knie ist kein einfaches Scharnier.',
+    explanation: 'Die Oberschenkelrollen rollen beim Beugen zuerst und gleiten dann über das Schienbeinplateau. Im gebeugten Knie ist zusätzlich eine leichte Drehung möglich.',
+    showLabel: 'Roll-Gleit-Bewegung bei 95° zeigen',
     action: { station: 'bewegung', angle: 95 },
   },
   {
-    statement: 'Ein einziger Muskel kann das Bein sowohl beugen als auch aktiv strecken.',
-    correct: false,
-    explanation: 'Skelettmuskeln können nur ziehen, niemals drücken. Deshalb arbeiten vorn der Strecker und hinten die Beugemuskulatur als Gegenspieler (Antagonisten) zusammen.',
-    checkLabel: 'Gegenspieler vergleichen',
+    station: 'bewegung',
+    fact: 'Muskeln können nur ziehen.',
+    explanation: 'Deshalb arbeiten zwei Gegenspieler: Vorn streckt der Oberschenkelstrecker, hinten beugt die Beugemuskulatur.',
+    showLabel: 'Gegenspieler bei 65° zeigen',
     action: { station: 'bewegung', angle: 65 },
   },
   {
-    statement: 'Die Kniescheibe ist nur ein Schutzschild vor dem Gelenk.',
-    correct: false,
-    explanation: 'Sie schützt zwar auch von vorn, wirkt aber mechanisch vor allem als Umlenkrolle: Sie hält die Sehne auf Abstand und vergrößert den Hebelarm des Streckmuskels.',
-    checkLabel: 'Kniescheibe beim Beugen zeigen',
+    station: 'bewegung',
+    fact: 'Die Kniescheibe ist eine Umlenkrolle.',
+    explanation: 'Sie schützt das Gelenk von vorn, vor allem aber hält sie die Sehne auf Abstand und vergrößert so den Hebel des Streckmuskels.',
+    showLabel: 'Kniescheibe in tiefer Beugung zeigen',
     action: { station: 'bewegung', angle: 100 },
   },
   {
-    statement: 'Verkleinert sich die Kontaktfläche im Knie auf die Hälfte, verdoppelt sich bei gleicher Kraft der mittlere Druck.',
-    correct: true,
-    explanation: 'Nach p = F / A verteilt sich dieselbe Kraft F auf halb so viel Fläche A – der Flächendruck p wird genau doppelt so groß. Genau davor schützen die keilförmigen Menisken.',
-    checkLabel: 'Mit p = F / A testen',
-    action: { station: 'belastung', forceN: 1500, areaCm2: 4.0 },
-  },
-  {
-    statement: 'Bei gestrecktem Bein sind die Seitenbänder gespannt und verhindern ein seitliches Wegknicken.',
-    correct: true,
-    explanation: 'In voller Streckung (0°) sind Innen- und Außenband straff gespannt. Erst beim Beugen werden sie lockerer, sodass eine leichte Drehung im Knie möglich wird.',
-    checkLabel: 'Streckstellung 0° zeigen',
+    station: 'bewegung',
+    fact: 'Im gestreckten Knie sind die Seitenbänder gespannt.',
+    explanation: 'Bei 0° sind Innen- und Außenband straff und verhindern seitliches Wegknicken. Beim Beugen werden sie lockerer.',
+    showLabel: 'Streckstellung 0° zeigen',
     action: { station: 'bewegung', angle: 0 },
   },
   {
-    statement: 'Beim Springen und Landen wirkt auf das Knie höchstens das einfache Körpergewicht.',
-    correct: false,
-    explanation: 'Durch das plötzliche Abbremsen und starke Muskelkräfte treten beim Landen ein Mehrfaches des Körpergewichts im Kniegelenk auf. Weiches Abfedern in den Knien hilft, Kraftspitzen zu verringern.',
-    checkLabel: 'Landung im Lastmodell testen',
+    station: 'belastung',
+    fact: 'Halbe Kontaktfläche – doppelter Druck.',
+    explanation: 'Nach p = F / A verteilt sich dieselbe Kraft auf halb so viel Fläche: 1.500 N auf 4 cm² ergeben 375 N/cm² statt 187,5 N/cm² auf 8 cm². Die keilförmigen Menisken vergrößern die Fläche.',
+    showLabel: '1.500 N auf 4 cm² zeigen',
+    action: { station: 'belastung', forceN: 1500, areaCm2: 4.0 },
+  },
+  {
+    station: 'belastung',
+    fact: 'Beim Landen wirkt ein Mehrfaches des Körpergewichts.',
+    explanation: 'Das plötzliche Abbremsen und starke Muskelkräfte erzeugen Kraftspitzen im Knie. Weiches Abfedern verringert sie.',
+    showLabel: 'Landung zeigen',
     action: { station: 'belastung', forceN: 2700, areaCm2: 8.0 },
   },
 ];

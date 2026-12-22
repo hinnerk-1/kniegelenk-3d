@@ -46,7 +46,7 @@ Die Gemini-Illustrationen liegen über `mix-blend-mode: multiply` und weiche Ran
 - **Kopfzeile (`.top`):** links Sammlungstitel „Das Kniegelenk“ mit Petrolstrich; rechts kompakte Aktionsleiste (`Modellgrenzen`, `Lernweg`, `Zurücksetzen`, `‹ Zurück`, `Weiter: … ›`). Kein klassischer Website-Header.
 - **Bühne & Steuerung:** zweispaltig am Desktop/iPad quer (`minmax(0, 1fr) 280px` bzw. `260px` ab `1000 px`), ab `920 px` einspaltig (Exponat zuerst, Steuerung unmittelbar darunter, zwischen `701` und `920 px` in zwei Spalten).
 - **Lernweg:** aufrufbares Menü (`#lesson-nav`) plus lineare Weiter-/Zurück-Schritte im Kopf und am Seitenende.
-- **Stimmt das? & Übungen:** direkt an der jeweiligen Station unter dem Modell klappbar (`<details>`), kein separater Quizraum.
+- **Im Modell gezeigt:** Sachaussagen zu Fehlvorstellungen unter dem Modell der jeweiligen Station, je mit Knopf, der den passenden Modellzustand herstellt. Keine Übungen, kein Quiz.
 
 ## 5. Bedienbarkeit, Barrierefreiheit & Mobilverhalten
 - Alle klick- und tippbaren Bedienelemente (Knöpfe, Auswahllisten, Schieberegler, Zusammenfassungen, interaktive Pins) haben mindestens `44 px` Höhe/Trefferfläche.

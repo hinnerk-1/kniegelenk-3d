@@ -45,7 +45,7 @@
 
     <div class="headline">
       <h1 id="question" tabindex="-1">Was hält dein Knie zusammen?</h1>
-      <p id="subtitle">Tippe eine Struktur am Präparat an und unterscheide Knochen, Knorpel, Sehnen und Bänder.</p>
+      <p id="subtitle"></p>
     </div>
 
     <!-- STATION 1: Anatomie entdecken -->
@@ -127,25 +127,6 @@
         </aside>
       </div>
 
-      <div class="observation">
-        <details id="tendon-exercise">
-          <summary>Übung: Sehne oder Band?</summary>
-          <p class="small">Ordne jede Aufgabe im Kniegelenk zu. Achte darauf, was miteinander verbunden wird.</p>
-          <div class="exercise-box">
-            <p id="tvl-count" class="small"></p>
-            <p id="tvl-prompt" class="exercise-prompt"></p>
-            <div class="choices" role="group" aria-labelledby="tvl-prompt">
-              <button type="button" data-tvl="sehne">Sehne (Muskel ↔ Knochen)</button>
-              <button type="button" data-tvl="band">Band (Knochen ↔ Knochen)</button>
-            </div>
-            <p id="tvl-feedback" class="feedback" role="status"></p>
-            <div class="choices exercise-nav">
-              <button type="button" id="tvl-prev">‹ Vorige Frage</button>
-              <button type="button" id="tvl-next">Nächste Frage ›</button>
-            </div>
-          </div>
-        </details>
-      </div>
     </section>
 
     <!-- STATION 2: Bewegung verstehen -->
@@ -176,7 +157,7 @@
             <div class="stage-hint">Seitenpräparat (0° Streckung) · Vergleichsgrundlage</div>
           </div>
 
-          <figcaption id="motion-caption">Funktionsmodell in Seitenansicht · Ziehe am Unterschenkel oder nutze den Regler</figcaption>
+          <figcaption id="motion-caption">Funktionsmodell in Seitenansicht · Unterschenkel ziehen oder Regler nutzen</figcaption>
           <div id="motion-views" class="view-choices is-centered" role="group" aria-label="Blickrichtung" data-motion-only="3d" hidden>
             <button type="button" data-view3d="innen">Von innen</button>
             <button type="button" data-view3d="aussen">Von außen</button>
@@ -247,17 +228,9 @@
       </div>
 
       <div class="observation">
-        <h2>Spüre deine eigene Kniescheibe</h2>
-        <p>Setze dich auf einen Stuhl und lege eine Hand locker auf deine Kniescheibe. Strecke und beuge dein Bein langsam. Du spürst, wie die Kniescheibe in ihrer Rinne gleitet und vorn der Oberschenkelmuskel fest wird.</p>
+        <h2>Selbstversuch: die eigene Kniescheibe</h2>
+        <p>Im Sitzen, mit einer Hand locker auf der Kniescheibe, ist beim langsamen Strecken und Beugen zu spüren, wie die Kniescheibe in ihrer Rinne gleitet und vorn der Oberschenkelmuskel fest wird.</p>
 
-        <details id="sequence-exercise">
-          <summary>Übung: Bringe das Strecken beim Aufstehen in die richtige Reihenfolge</summary>
-          <p class="small">Was startet die Bewegung beim Treppensteigen oder Aufstehen aus der Kniebeuge? Wähle die Schritte nacheinander aus.</p>
-          <ol id="seq-ordered" class="ordered" aria-label="Deine Reihenfolge"></ol>
-          <div id="seq-choices" class="choices"></div>
-          <p id="seq-feedback" class="feedback" role="status"></p>
-          <button id="seq-retry" type="button" hidden>Erneut versuchen</button>
-        </details>
       </div>
     </section>
 
@@ -331,42 +304,14 @@
 
       <div class="observation">
         <p id="load-context" aria-live="polite"></p>
-        <details id="pressure-exercise">
-          <summary>Übung: Vorhersagen und mit p = F / A prüfen</summary>
-          <div class="exercise-box">
-            <p id="load-q-text" class="exercise-prompt">Beim Gehen wirkt im Modell eine Kraft von 1.500 N. Die Kontaktfläche halbiert sich von 8 cm² auf 4 cm². Was passiert mit dem mittleren Flächendruck?</p>
-            <div class="choices" role="group" aria-labelledby="load-q-text">
-              <button type="button" data-load-ans="half">Er halbiert sich</button>
-              <button type="button" data-load-ans="same">Er bleibt gleich</button>
-              <button type="button" data-load-ans="double">Er verdoppelt sich</button>
-            </div>
-            <p id="load-q-feedback" class="feedback" role="status"></p>
-            <button type="button" id="load-q-apply" class="quiet">Einstellung (1.500 N · 4 cm²) im Modell zeigen ›</button>
-          </div>
-        </details>
       </div>
     </section>
 
-    <!-- Interaktive „Stimmt das?“-Karten an jeder Station zugänglich -->
-    <details id="quiz" class="quiz">
-      <summary>Stimmt das? – Typische Vorstellungen prüfen</summary>
-      <div class="quiz-card">
-        <p id="quiz-count" class="small"></p>
-        <h2 id="quiz-statement" tabindex="-1"></h2>
-        <div class="choices" role="group" aria-labelledby="quiz-statement">
-          <button type="button" data-answer="true">Stimmt</button>
-          <button type="button" data-answer="false">Stimmt nicht</button>
-        </div>
-        <p id="quiz-feedback" class="feedback" role="status"></p>
-        <div class="quiz-foot">
-          <button type="button" id="quiz-check" class="quiet" hidden></button>
-          <div class="choices quiz-nav">
-            <button type="button" id="prev-card">‹ Vorige Karte</button>
-            <button type="button" id="next-card">Nächste Karte ›</button>
-          </div>
-        </div>
-      </div>
-    </details>
+    <!-- Fehlvorstellungen, aufgelöst im Modell: Sachaussagen zur aktuellen Station -->
+    <section id="facts" class="facts" aria-labelledby="facts-title">
+      <h2 id="facts-title">Im Modell gezeigt</h2>
+      <ul id="facts-list" class="facts-list"></ul>
+    </section>
 
     <footer class="foot-nav">
       <button id="foot-prev" type="button" hidden></button>

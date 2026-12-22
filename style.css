@@ -922,20 +922,6 @@ summary {
   padding: 8px 0;
 }
 
-.exercise-box {
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--white);
-  display: grid;
-  gap: 12px;
-  max-width: 720px;
-}
-
-.exercise-prompt {
-  font-weight: 650;
-}
-
 .choices {
   display: flex;
   flex-wrap: wrap;
@@ -946,68 +932,48 @@ summary {
   flex: 1 1 160px;
 }
 
-.exercise-nav {
-  justify-content: space-between;
-}
-
-.exercise-nav button {
-  flex: 0 1 auto;
-}
-
-.ordered {
-  margin: 0;
-  padding-inline-start: 24px;
-  display: grid;
-  gap: 4px;
-}
-
-.ordered:empty,
-.feedback:empty {
-  display: none;
-}
-
-.feedback {
-  color: var(--deep);
-  font-weight: 600;
-  padding: 8px 12px;
-  background: #e9f0ec;
-  border-left: 3px solid var(--teal);
-  border-radius: 4px;
-}
-
-.feedback.is-hint {
-  color: var(--ink);
-  background: #f5ebd9;
-  border-left-color: var(--ochre);
-}
-
-/* Stimmt das? */
-.quiz {
+/* Fehlvorstellungen, im Modell aufgelöst */
+.facts {
   margin-top: 16px;
-  padding-top: 8px;
+  padding-top: 16px;
   border-top: 1px solid var(--line);
 }
 
-.quiz-card {
-  width: min(100%, 720px);
-  padding: 16px;
-  border: 1px solid var(--teal);
-  border-radius: 12px;
-  background: var(--white);
+.facts h2 {
+  font-size: 1.2rem;
+}
+
+.facts-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
   display: grid;
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 16px 24px;
 }
 
-.quiz-foot {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+.facts-list li {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 4px;
+  padding-left: 12px;
+  border-left: 3px solid var(--teal);
 }
 
-.quiz-nav button {
-  flex: 0 1 auto;
+.facts-list p {
+  color: var(--muted);
+  max-width: 62ch;
+}
+
+.facts-list button {
+  justify-self: start;
+  margin-top: 4px;
+  padding-inline: 0;
+}
+
+.facts-list button:hover {
+  background: none;
+  color: var(--teal);
 }
 
 /* Fußzeile */
