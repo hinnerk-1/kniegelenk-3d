@@ -11,12 +11,12 @@ Im Mittelpunkt steht der Erkenntnisgewinn durch direkte Interaktion nach dem Ler
    - Altersgerechte Funktionsbeschreibungen, klare Unterscheidung **Sehnen (Muskel → Knochen, Kraftübertragung)** vs. **Bänder (Knochen → Knochen, Stabilisierung)**.
    - Integrierte Zuordnungsübung („Sehne oder Band?“) mit sofortiger begründeter Rückmeldung.
 2. **Bewegung verstehen** (Grundlage: seitliche Ansicht `assets/knie-seite.jpg` + dynamische Funktionsdarstellung in derselben visuellen Sprache)
-   - Stufenloses Beugen und Strecken von `0°` (Streckung) bis `130°` (tiefe Beugung) direkt im Modell (Ziehen am Unterschenkel), per Schieberegler und über Alltagsstellungen (Stehen, Treppensteigen, Kniebeuge, Landung abfedern).
+   - Stufenloses Beugen und Strecken von `0°` (Streckung) bis `100°` (tiefe Beugung) direkt im Modell (Ziehen am Unterschenkel), per Schieberegler und über Alltagsstellungen (Stehen, Treppe, Kniebeuge, Landung abfedern, Bein frei anheben).
    - Sichtbar gemacht: Gegenspielerprinzip von Streck- und Beugemuskulatur, Kraftübertragung durch Sehnen, Gleiten der Kniescheibe als Umlenkrolle, Bandstabilisierung (Seitenbänder in Streckung gespannt, Kreuzbänder stabilisieren durchgehend), Kombination aus **Roll- und Gleitbewegung** der Oberschenkelrolle auf dem Schienbeinplateau.
    - Vergleichsmodus zum statischen Seitenpräparat (`0°`) sowie Reihenfolge-Übung zum Bewegungsablauf beim Aufstehen.
 3. **Belastung und Menisken** (Grundlage: Meniskusansicht `assets/knie-meniskus.jpg`)
    - Interaktive Erkundung des Schienbeinplateaus (O-förmiger Außenmeniskus, C-förmiger Innenmeniskus mit Innenband-Verbindung, Gelenkknorpel, Kreuzbandansätze).
-   - Interaktion zur Lastverteilung über ein transparentes vereinfachtes physikalisches Modell `p = F / A` (Belastungskraft `F` über Alltagssituationen Stehen, Gehen, Treppensteigen, Springen/Landen + stufenlosen Regler; Kontaktfläche `A` zwischen voller Meniskus-Auflage und stark verkleinerter Auflage).
+   - Interaktion zur Lastverteilung über ein transparentes vereinfachtes physikalisches Modell `p = F / A` (Belastungskraft `F` über Alltagssituationen Stehen, Gehen, Treppe, Springen/Landen + stufenlosen Regler; Kontaktfläche `A` zwischen voller Meniskus-Auflage und stark verkleinerter Auflage).
    - Begleitendes Keil-Querschnitt-Schema zeigt die geometrische Ursache der Flächenvergrößerung. Keine ungesicherten medizinischen Grenzwerte; klare Kennzeichnung der Modellgrenzen.
 4. **Didaktische Elemente**
    - Kurzer Lernweg mit 3 Stationen, kontextbezogene Übungen und interaktive „Stimmt das?“-Karten zu typischen Schülervorstellungen (mit direktem Sprung ins Modell zum Überprüfen).
