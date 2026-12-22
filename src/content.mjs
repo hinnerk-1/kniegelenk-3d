@@ -30,7 +30,7 @@ export const ANATOMY_STRUCTURES = [
   {
     id: 'oberschenkel',
     name: 'Oberschenkelknochen',
-    short: 'Oberschenkelknochen',
+    short: 'Oberschenkel\u00ADknochen',
     category: 'Knochen',
     color: '#c9aa76',
     anchor: [0.40, 0.26],
