@@ -22,11 +22,11 @@
       "winkelbereich_grad": [0, 90],
       "zuordnung_formel": "time = (winkelGrad / 90) * clip.duration",
       "armature_node": "Armature_Knie",
-      "joints": 18,
-      "kanaele": 62
+      "joints": 115,
+      "kanaele": 345
     },
     "statistik": {
-      "dateigroesse_mb": 5.85,
+      "dateigroesse_mb": 5.88,
       "objekte_anzahl": 22,
       "dreiecke_gesamt": 53240,
       "materialien_anzahl": 7,
@@ -256,7 +256,7 @@
       "material": "MAT_Anatomie_Band",
       "dreiecke": 1120,
       "rigging": "skinned",
-      "bones": ["Femur", "ACL_Mid", "Tibia"],
+      "bones": ["VKB_00", "VKB_01", "VKB_02", "VKB_03", "VKB_04", "VKB_05"],
       "morph_targets": [],
       "verhalten_bei_beugung": "Beide Knochenansätze bleiben fest verankert; bei 0° straff gegen Überstreckung, leichte Mittelstellung-Entspannung um 45°, erneute Führung bis 90°.",
       "funktion_kurz": "Verbindet Oberschenkel und Schienbein im Gelenkzentrum; verhindert ein Vorwärtsgleiten des Schienbeins und führt die Roll-Gleit-Bewegung."
@@ -272,7 +272,7 @@
       "material": "MAT_Anatomie_Band",
       "dreiecke": 1120,
       "rigging": "skinned",
-      "bones": ["Femur", "PCL_Mid", "Tibia"],
+      "bones": ["HKB_00", "HKB_01", "HKB_02", "HKB_03", "HKB_04", "HKB_05"],
       "morph_targets": [],
       "verhalten_bei_beugung": "Beide Ansätze fest verankert; bei 0° geringfügig lockerer, strafft sich deutlich mit zunehmender Beugung bis 90°.",
       "funktion_kurz": "Kräftiges zentrales Band hinter dem VKB; verhindert besonders bei gebeugtem Knie das Zurückgleiten des Schienbeins."
@@ -288,8 +288,8 @@
       "material": "MAT_Anatomie_Band",
       "dreiecke": 1280,
       "rigging": "skinned",
-      "bones": ["Femur", "MCL_Mid", "Tibia"],
-      "morph_targets": ["Entspannung_Beugung"],
+      "bones": ["Innenband_00", "Innenband_01", "Innenband_02", "Innenband_03", "Innenband_04", "Innenband_05", "Innenband_06", "Innenband_07"],
+      "morph_targets": [],
       "verhalten_bei_beugung": "Bei 0° (Streckung) maximal gespannt; entspannt sich qualitativ zunehmend ab ca. 20°–90° Beugung (ermöglicht leichte Drehung im gebeugten Knie).",
       "funktion_kurz": "Breites Band an der Knieinnenseite (mit dem Innenmeniskus verbunden); sichert das Knie gegen seitliches Einknicken nach innen."
     },
@@ -304,8 +304,8 @@
       "material": "MAT_Anatomie_Band",
       "dreiecke": 1200,
       "rigging": "skinned",
-      "bones": ["Femur", "LCL_Mid", "Tibia"],
-      "morph_targets": ["Entspannung_Beugung"],
+      "bones": ["Aussenband_00", "Aussenband_01", "Aussenband_02", "Aussenband_03", "Aussenband_04", "Aussenband_05", "Aussenband_06", "Aussenband_07"],
+      "morph_targets": [],
       "verhalten_bei_beugung": "Bei 0° straff gespannt zwischen äußerem Epicondylus und Wadenbeinköpfchen; entspannt sich bei Beugung (30°–90°) qualitativ sichtbar.",
       "funktion_kurz": "Strangförmiges Band an der Außenseite (frei vom Außenmeniskus); sichert das gestreckte Knie gegen seitliches Wegknicken nach außen."
     },
@@ -336,8 +336,8 @@
       "material": "MAT_Anatomie_Muskulatur",
       "dreiecke": 4396,
       "rigging": "skinned",
-      "bones": ["Quad_Wrap", "Femur"],
-      "morph_targets": ["Dehnung_90Grad"],
+      "bones": ["Streckmuskel_01", "Streckmuskel_02", "Streckmuskel_03", "Streckmuskel_04", "Streckmuskel_05", "Streckmuskel_06", "Streckmuskel_07", "Streckmuskel_08"],
+      "morph_targets": [],
       "verhalten_bei_beugung": "Wird beim Beugen (0° → 90°) gedehnt und schmaler; verkürzt und verdickt sich beim Strecken (90° → 0°, Gegenspieler der Beuger).",
       "funktion_kurz": "Kräftiger vorderer Oberschenkelmuskel (drei sichtbare Köpfe: Rectus femoris, Vastus lateralis & medialis); streckt das Kniegelenk über Quadrizepssehne und Kniescheibe."
     },
@@ -352,8 +352,8 @@
       "material": "MAT_Anatomie_Muskulatur",
       "dreiecke": 2976,
       "rigging": "skinned",
-      "bones": ["Femur", "Ham_Mid_Lat", "Ham_Mid_Med"],
-      "morph_targets": ["Kontraktion_90Grad"],
+      "bones": ["Beuge_aussen_muskel_03", "Beuge_aussen_muskel_04", "Beuge_aussen_muskel_05", "Beuge_aussen_muskel_06", "Beuge_aussen_muskel_07", "Beuge_innen_muskel_03", "Beuge_innen_muskel_04", "Beuge_innen_muskel_05", "Beuge_innen_muskel_06", "Beuge_innen_muskel_07"],
+      "morph_targets": [],
       "verhalten_bei_beugung": "Verkürzt sich beim Beugen (0° → 90°) und verdickt sich sichtbar durch aktive Kontraktion; Gegenspieler zum Oberschenkelstrecker.",
       "funktion_kurz": "Hintere Oberschenkelmuskulatur; zieht den Unterschenkel über die Beugesehnen nach hinten und beugt das Kniegelenk."
     },
@@ -368,8 +368,8 @@
       "material": "MAT_Anatomie_Muskulatur",
       "dreiecke": 2976,
       "rigging": "skinned",
-      "bones": ["Femur", "Gastroc_Mid", "Tibia"],
-      "morph_targets": ["Anspannung_90Grad"],
+      "bones": ["Wade_aussen_00", "Wade_aussen_01", "Wade_aussen_02", "Wade_aussen_03", "Wade_aussen_04", "Wade_aussen_05", "Wade_aussen_06", "Wade_aussen_07", "Wade_aussen_08", "Wade_aussen_09", "Wade_aussen_10", "Wade_innen_00", "Wade_innen_01", "Wade_innen_02", "Wade_innen_03", "Wade_innen_04", "Wade_innen_05", "Wade_innen_06", "Wade_innen_07", "Wade_innen_08", "Wade_innen_09", "Wade_innen_10"],
+      "morph_targets": [],
       "verhalten_bei_beugung": "Ursprünge bleiben an den hinteren Oberschenkelrollen verankert; Muskelbauch folgt sauber der Rückseite des gebeugten Unterschenkels.",
       "funktion_kurz": "Zweigelenkiger Wadenmuskel hinter dem Knie; unterstützt die Beugung im Kniegelenk und streckt das Sprunggelenk."
     },
@@ -384,7 +384,7 @@
       "material": "MAT_Anatomie_Sehne",
       "dreiecke": 1440,
       "rigging": "skinned",
-      "bones": ["Femur", "Quad_Wrap", "Patella"],
+      "bones": ["Strecksehne_00", "Strecksehne_01", "Strecksehne_02", "Strecksehne_03", "Strecksehne_04", "Strecksehne_05", "Strecksehne_06"],
       "morph_targets": [],
       "verhalten_bei_beugung": "Bleibt fest am oberen Rand der Kniescheibe verankert und schmiegt sich beim Beugen bogenförmig über die femorale Gleitrinne.",
       "funktion_kurz": "Zugfeste Bindegewebssehne, die die Muskelkraft des Oberschenkelstreckers auf die Kniescheibe überträgt."
@@ -400,7 +400,7 @@
       "material": "MAT_Anatomie_Sehne",
       "dreiecke": 1632,
       "rigging": "skinned",
-      "bones": ["Patella", "PatLig_Mid", "Tibia"],
+      "bones": ["Patellaband_00", "Patellaband_01", "Patellaband_02", "Patellaband_03", "Patellaband_04", "Patellaband_05", "Patellaband_06", "Patellaband_07"],
       "morph_targets": [],
       "verhalten_bei_beugung": "Verbindet Kniescheibenspitze und Tuberositas tibiae zugfest bei nahezu konstanter Länge über den gesamten Bereich 0°–90°.",
       "funktion_kurz": "Fortsetzung der Strecksehne von der Kniescheibe zum Schienbein; überträgt die umgelenkte Streckkraft auf den Unterschenkel."
@@ -416,7 +416,7 @@
       "material": "MAT_Anatomie_Sehne",
       "dreiecke": 1280,
       "rigging": "skinned",
-      "bones": ["Ham_Mid_Lat", "Ham_Wrap_Lat", "Tibia"],
+      "bones": ["Beuge_aussen_sehne_00", "Beuge_aussen_sehne_01", "Beuge_aussen_sehne_02", "Beuge_aussen_sehne_03", "Beuge_aussen_sehne_04", "Beuge_aussen_sehne_05"],
       "morph_targets": [],
       "verhalten_bei_beugung": "Bleibt fest am Wadenbeinköpfchen verankert und leitet den Zug der äußeren Beugemuskulatur beim Beugen nach hinten-oben weiter.",
       "funktion_kurz": "Zugfeste Sehne des äußeren Oberschenkelbeugers zum Wadenbeinköpfchen."
@@ -432,7 +432,7 @@
       "material": "MAT_Anatomie_Sehne",
       "dreiecke": 1280,
       "rigging": "skinned",
-      "bones": ["Ham_Mid_Med", "Ham_Wrap_Med", "Tibia"],
+      "bones": ["Beuge_innen_sehne_00", "Beuge_innen_sehne_01", "Beuge_innen_sehne_02", "Beuge_innen_sehne_03", "Beuge_innen_sehne_04", "Beuge_innen_sehne_05"],
       "morph_targets": [],
       "verhalten_bei_beugung": "Bleibt fest an der Innenseite des oberen Schienbeins verankert und überträgt die Beugekraft der medialen Oberschenkelbeuger.",
       "funktion_kurz": "Zugfeste Sehne der inneren Oberschenkelbeuger zur Innenseite des Schienbeins."

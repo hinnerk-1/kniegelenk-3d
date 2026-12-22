@@ -7,10 +7,11 @@ Dieses Paket enthält das vollständig bearbeitbare Blender-Projekt, das optimie
 | Datei | Beschreibung |
 |---|---|
 | `knie.blend` | Vollständiges, in Kollektionen (`00_Rig_Steuerung` bis `99_Studio_Vorschau`) organisiertes Blender-Projekt inkl. gepackter Texturen, prozeduraler Shader-Bibliothek (`PROC_Anatomie_*`) und Studio-Vorschausetup |
-| `knie.glb` | Mobiloptimiertes glTF-2.0-Modell (**5,85 MB**, **53.240 Dreiecke**, **22 separat adressierbare Meshes**, **1 synchronisierter Animations-Clip**, keine externen Erweiterungen/Draco nötig) |
+| `knie.glb` | Mobiloptimiertes glTF-2.0-Modell (**5,88 MB**, **53.240 Dreiecke**, **22 separat adressierbare Meshes**, **1 synchronisierter Animations-Clip**, keine externen Erweiterungen/Draco nötig) |
 | `knie-vorschau.png` | Gerenderte Vergleichsansicht (1800 × 1200 px, Cycles) in Dreiviertelperspektive auf dem warmen Papiergrund (`#F6EEE5`) |
 | `strukturen.json` | Maschinell lesbare Zuordnung aller 22 Objekt-IDs, deutschen und lateinischen Bezeichnungen, Gruppen, Materialien und Bewegungsverhalten |
 | `README.md` | Diese technische Übergabedokumentation |
+| `bewegung.py` | Blender-Skript, das die Beugung aus der Form der Gelenkflächen berechnet und `knie.blend` sowie `knie.glb` schreibt |
 | `LIZENZEN.md` | Vollständiger Quellen- und Lizenznachweis (Z-Anatomy / BodyParts3D, CC BY-SA 4.0) |
 
 ---
@@ -30,12 +31,29 @@ Dieses Paket enthält das vollständig bearbeitbare Blender-Projekt, das optimie
 
 ## Animation & Steuerung per Einzelregler (Three.js)
 
-Alle Bewegungszustände — Roll-Gleit-Kinematik von Schien- und Wadenbein, asymmetrisches Rückwärtsgleiten der Menisken, Patellabahn mit konstanter Länge des Patellabands, Sehnenumlenkung, Muskelverkürzung/-dehnung (inkl. Volumen-Shape-Keys) sowie stellungsabhängige Bandspannung — sind in **einem einzigen synchronisierten AnimationClip** zusammengefasst:
+Alle Bewegungszustände — Roll-Gleit-Kinematik von Schien- und Wadenbein, asymmetrisches Rückwärtsgleiten der Menisken, Patellabahn mit konstanter Länge des Patellabands, Sehnenumlenkung, Muskelverkürzung/-dehnung sowie stellungsabhängige Bandspannung — sind in **einem einzigen synchronisierten AnimationClip** zusammengefasst:
 
 - **Clip-Name:** `Kniebeugung_0_90` (`gltf.animations[0]`)
 - **Dauer:** `3.000 s` (Frames `0` bis `90` bei `30 fps`, linear `1 Frame = 1°`)
 - **Winkelbereich:** `0°` (vollständige Streckung) bis `90°` (Beugung)
-- **Enthaltene Kanäle:** 62 synchronisierte Kanäle (18 Armature-Joints + 5 Morph-Target-Gewichtsspuren für `streckmuskulatur`, `beugemuskulatur`, `wadenmuskel`, `aeusseres_seitenband`, `inneres_seitenband`)
+- **Enthaltene Kanäle:** 345 synchronisierte Kanäle für 115 Armature-Joints; Bänder, Sehnen und Muskeln laufen über Knochenketten, Morph Targets gibt es keine
+
+### Bewegung neu berechnen
+
+`bewegung.py` geht immer von der Ausgangsform aus Commit `fd25933` aus, nicht von der aktuellen `knie.blend`:
+
+```sh
+git show fd25933:modell-3d/knie.blend > /tmp/knie-ausgang.blend
+blender --background /tmp/knie-ausgang.blend --python modell-3d/bewegung.py -- <Zielordner>
+node tests/modell-3d.test.mjs <Zielordner>/knie.glb --bericht
+```
+
+Danach `knie.glb` nach `modell-3d/` und `assets-3d/` sowie `knie.blend` nach `modell-3d/` kopieren. Der Test misst Knorpel- und Meniskuskontakt, Band- und Sehnenlängen und den ruhigen Verlauf von 0° bis 90°.
+
+- Das Schienbein liegt über den ganzen Weg an den Oberschenkelrollen an (Knorpelspalt höchstens 1 mm).
+- Die Kniescheibe gleitet in der Gleitrinne, das Patellaband behält seine Länge.
+- Sehnen behalten ihre Länge, die Muskeln darüber dehnen oder verkürzen sich. Ihr angeschnittenes oberes Ende gleitet dabei ein Stück mit.
+- Schienbeinknorpel und Menisken sind gegenüber der Ausgangsform leicht angepasst, damit innen und außen Kontakt besteht.
 
 ### Beispiel: Stufenlose Winkelsteuerung in Three.js
 
@@ -60,7 +78,7 @@ loader.load('./modell-3d/knie.glb', (gltf) => {
     const clamped = Math.max(0, Math.min(90, angleDeg));
     const t = (clamped / 90) * clip.duration;
     action.time = t;
-    mixer.update(0); // Aktualisiert sofort Bones, SkinnedMeshes und Morph Targets
+    mixer.update(0); // Aktualisiert sofort Bones und SkinnedMeshes
   }
 
   setFlexionAngle(0);
@@ -157,12 +175,12 @@ scene.add(rim);
 
 | Kennzahl | Zielwert | Erreichter Wert (`knie.glb`) |
 |---|---|---|
-| Dateigröße GLB | 3–8 MB | **5,85 MB** |
+| Dateigröße GLB | 3–8 MB | **5,88 MB** |
 | Dreiecke gesamt | mobiloptimiert | **53.240** |
 | Draw Calls (Meshes) | niedrig | **22** (10 rigid, 12 skinned) |
 | Texturen | 1024 / 2048 px | **18** (Knochen-Albedo 2048 px; übrige 1024 / 512 px; gesamt 4,13 MB) |
 | Erforderliche glTF-Extensions | keine / minimal | **0** (reines Core glTF 2.0, sofort offline ladbar) |
-| Max. Bone-Einflüsse / Vertex | ≤ 4 | **≤ 3** (18 Joints insgesamt) |
+| Max. Bone-Einflüsse / Vertex | ≤ 4 | **≤ 3** (115 Joints insgesamt) |
 
 ---
 

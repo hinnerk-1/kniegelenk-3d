@@ -22,11 +22,13 @@ Zusätzlich stehen an jeder Station interaktive **„Stimmt das?“-Karten** (mi
 - `src/anatomy-view.js`, `src/motion-view.js`, `src/load-view.js` – Darstellung und Interaktion der drei Stationen
 - `assets/` – die drei zugeordneten Präparat-Illustrationen (`knie-haupt.jpg`, `knie-seite.jpg`, `knie-meniskus.jpg`)
 - `tests/biomechanics.test.mjs` – automatisierte Prüfungen der kinematischen und physikalischen Berechnungen
+- `tests/modell-3d.test.mjs` – misst am 3D-Modell Gelenkkontakt, Band- und Sehnenlängen und den ruhigen Verlauf der Beugung
 - `AUFTRAG.md`, `RECHERCHE.md`, `DESIGN.md` – Projektdokumentation
 
 ## Tests
 ```bash
 node tests/biomechanics.test.mjs
+node tests/modell-3d.test.mjs
 ```
 
 ## Hinweise
