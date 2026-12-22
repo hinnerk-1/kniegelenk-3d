@@ -13,6 +13,14 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three-0.160.0/three.module.min.js",
+        "three/addons/": "./vendor/three-0.160.0/addons/"
+      }
+    }
+  </script>
 </head>
 <body>
   <main class="app">
@@ -44,13 +52,30 @@
     <section id="anatomie" class="view" aria-label="Anatomie entdecken">
       <div class="museum">
         <figure class="exhibit">
+          <div class="view-bar">
+            <div class="segments" role="group" aria-label="Darstellungsart des Knies">
+              <button type="button" data-specimen-mode="bild" aria-pressed="true">Präparat</button>
+              <button type="button" data-specimen-mode="3d" aria-pressed="false">3D-Modell</button>
+            </div>
+            <div id="anatomy-views" class="view-choices" role="group" aria-label="Blickrichtung" hidden>
+              <button type="button" data-view3d="dreiviertel">Dreiviertel</button>
+              <button type="button" data-view3d="seite">Von außen</button>
+              <button type="button" data-view3d="hinten">Von hinten</button>
+              <button type="button" data-view3d="oben">Von oben</button>
+            </div>
+          </div>
+
           <div id="anatomy-stage" class="specimen anatomy-stage">
             <img id="anatomy-image" class="plate-image" src="assets/knie-haupt.jpg" alt="Anatomisches Präparat eines rechten Kniegelenks in Dreiviertelansicht mit Oberschenkelknochen, Schienbein, Wadenbein, Kniescheibe, Gelenkknorpel, Menisken, Kreuzbändern, Seitenbändern sowie Streckmuskel und Sehnen." width="2000" height="1333" draggable="false">
             <svg id="anatomy-leaders" class="overlay" aria-hidden="true"></svg>
             <div id="anatomy-pins" class="pin-layer"></div>
             <div class="stage-hint">Dreiviertelansicht · Struktur antippen</div>
           </div>
-          <figcaption>Anatomisches Lehrpräparat · Rechtes Knie von vorn-außen (KI-Illustration)</figcaption>
+          <div id="anatomy-3d" class="specimen anatomy-stage stage-3d" hidden>
+            <p class="stage-message" role="status" hidden></p>
+            <div class="stage-hint">Ziehen zum Drehen · Struktur antippen</div>
+          </div>
+          <figcaption id="anatomy-caption">Anatomisches Lehrpräparat · Rechtes Knie von vorn-außen (KI-Illustration)</figcaption>
         </figure>
 
         <aside class="side" aria-label="Strukturdetails">
@@ -69,11 +94,30 @@
             </div>
             <p id="structure-info"></p>
             <p id="structure-distinction" class="distinction-note" hidden></p>
+            <p id="structure-part" class="part-note" hidden></p>
           </div>
 
           <div class="side-actions">
             <button id="toggle-labels" type="button" aria-pressed="false">Alle Beschriftungen</button>
+            <div id="part-actions" class="part-actions" hidden>
+              <button id="part-ghost" type="button" aria-pressed="false">Durchsichtig</button>
+              <button id="part-hide" type="button" aria-pressed="false">Ausblenden</button>
+            </div>
             <button id="structure-explore" type="button" class="primary">Im Bewegungsmodell ansehen ›</button>
+          </div>
+
+          <div id="anatomy-layers" class="field" hidden>
+            <span class="field-label">Schichten</span>
+            <div class="preset-grid" role="group" aria-label="Schichten wählen">
+              <button type="button" data-layer3d="alle" aria-pressed="true">Alles</button>
+              <button type="button" data-layer3d="gelenk" aria-pressed="false">Ohne Muskeln</button>
+              <button type="button" data-layer3d="baender" aria-pressed="false">Knochen &amp; Bänder</button>
+              <button type="button" data-layer3d="menisken" aria-pressed="false">Schienbeinplateau</button>
+            </div>
+            <details class="part-details">
+              <summary>Einzelne Strukturen</summary>
+              <ul id="part-list" class="part-list"></ul>
+            </details>
           </div>
 
           <div class="compare-strip" aria-label="Merksatz Sehne und Band">
@@ -111,6 +155,7 @@
           <div class="view-bar">
             <div class="segments" role="group" aria-label="Darstellungsart der Seitenansicht">
               <button type="button" data-motion-mode="dynamic" aria-pressed="true">Funktionsmodell</button>
+              <button type="button" data-motion-mode="3d" aria-pressed="false">3D-Modell</button>
               <button type="button" data-motion-mode="specimen" aria-pressed="false">Seitenpräparat (0°)</button>
             </div>
             <span id="motion-phase" class="phase-tag" aria-live="polite">Gestrecktes Knie</span>
@@ -118,6 +163,10 @@
 
           <div id="motion-dynamic-wrap" class="specimen motion-stage">
             <svg id="motion-svg" viewBox="0 0 640 520" role="img" aria-label="Bewegliche seitliche Funktionsdarstellung des Kniegelenks. Vorn links Streckmuskel und Kniescheibe, hinten rechts Beugemuskulatur, mittig Oberschenkelrolle, Meniskus, Kreuz- und Seitenbänder sowie Schien- und Wadenbein."></svg>
+          </div>
+
+          <div id="motion-3d" class="specimen motion-stage stage-3d" hidden>
+            <p class="stage-message" role="status" hidden></p>
           </div>
 
           <div id="motion-specimen-wrap" class="specimen anatomy-stage" hidden>
@@ -128,7 +177,12 @@
           </div>
 
           <figcaption id="motion-caption">Funktionsmodell in Seitenansicht · Ziehe am Unterschenkel oder nutze den Regler</figcaption>
-          <div class="graphic-legend" data-dynamic-only aria-label="Farblegende Bewegungsmodell">
+          <div id="motion-views" class="view-choices is-centered" role="group" aria-label="Blickrichtung" data-motion-only="3d" hidden>
+            <button type="button" data-view3d="innen">Von innen</button>
+            <button type="button" data-view3d="aussen">Von außen</button>
+            <button type="button" data-view3d="rueckseite">Von hinten</button>
+          </div>
+          <div class="graphic-legend" data-motion-only="dynamic" aria-label="Farblegende Bewegungsmodell">
             <span class="key key-muscle">Aktiver Muskel</span>
             <span class="key key-tendon">Sehnenzug</span>
             <span class="key key-ligament">Bänder</span>
@@ -137,7 +191,7 @@
         </figure>
 
         <aside class="side controls" aria-label="Kniebewegung steuern">
-          <div class="field" data-dynamic-only>
+          <div class="field" data-motion-only="dynamic 3d">
             <div class="field-head">
               <label for="flexion-range">Beugewinkel</label>
               <output id="flexion-value" class="numeric" for="flexion-range">0°</output>
@@ -154,12 +208,13 @@
 
           <div class="action-row">
             <button id="btn-play-motion" type="button" class="primary">Bewegung abspielen</button>
-            <button id="btn-show-bands" type="button" data-dynamic-only class="switch" aria-pressed="true">Bänder &amp; Kontakt</button>
+            <button id="btn-show-bands" type="button" data-motion-only="dynamic" class="switch" aria-pressed="true">Bänder &amp; Kontakt</button>
+            <button id="btn-show-muscles" type="button" data-motion-only="3d" class="switch" aria-pressed="true" hidden>Muskeln</button>
           </div>
 
           <p id="motion-note" class="context-note" aria-live="polite"></p>
 
-          <div class="readouts" data-dynamic-only aria-label="Beobachtungswerte im Gelenk">
+          <div class="readouts" data-motion-only="dynamic 3d" aria-label="Beobachtungswerte im Gelenk">
             <div class="readout-block">
               <div class="readout-title">
                 <strong>Roll-Gleit-Spiel</strong>
@@ -323,10 +378,12 @@
       <h2 id="limits-title">Was das Modell vereinfacht</h2>
       <ul>
         <li>Die drei Präparatansichten sind KI-generierte schematische Illustrationen derselben Serie, keine medizinischen Aufnahmen. Zur Übersichtlichkeit sind Gelenkkapsel, Haut und umliegendes Gewebe entfernt.</li>
-        <li>Das Bewegungsmodell zeigt die Beugung in einer Ebene von 0° bis 100° (ohne Überstreckung und ohne tiefe Hocke). Die geringe Innen- und Außendrehung im gebeugten Zustand wird erklärt, nicht räumlich gedreht.</li>
+        <li>Auch dem 3D-Modell fehlen Gelenkkapsel, Schleimbeutel, Gefäße und Nerven. Die Muskeln sind oben und unten angeschnitten, deshalb gleiten ihre Enden beim Beugen sichtbar mit.</li>
+        <li>Beide Bewegungsmodelle zeigen die Beugung von 0° bis 100° (ohne Überstreckung und ohne tiefe Hocke). Das Funktionsmodell bleibt dabei in einer Ebene, das 3D-Modell dreht das Schienbein zusätzlich leicht nach innen.</li>
         <li>Das Roll-Gleit-Spiel und die Bandspannungen sind vereinfachte kinematische Zusammenhänge. In einem echten Knie wirken zusätzlich dreidimensionale Gelenkflächen, Muskelspannung und Gelenkflüssigkeit zusammen.</li>
         <li>Das Lastverteilungsmodell nutzt die physikalische Grundgleichung <strong>p = F / A</strong> für eine 60-kg-Modellperson mit gleichmäßiger Flächenpressung. Die Kräfte beim Stehen, Gehen und auf der Treppe sind gerundete Mittelwerte aus Messungen an fünf Personen mit künstlichem Kniegelenk (Kutzner u. a. 2010, Journal of Biomechanics 43). Der Wert beim Landen ist geschätzt. Es enthält bewusst <strong>keine medizinischen Grenzwerte</strong> und ersetzt keine ärztliche Beratung.</li>
       </ul>
+      <p class="small"><strong>3D-Modell, Quellen und Lizenz (CC BY-SA 4.0):</strong> Knochen abgeleitet aus <em>Z-Anatomy – The libre 3D atlas of anatomy</em> (Gauthier Kervyn et al., CC BY-SA 4.0) auf Basis von <em>BodyParts3D</em> (The Database Center for Life Science, CC BY 4.0 / CC BY-SA 2.1 Japan). Weichteile, Materialien und Bewegung für diese Modellsammlung rekonstruiert (CC BY-SA 4.0).</p>
       <form method="dialog"><button class="primary" autofocus>Verstanden</button></form>
     </dialog>
 

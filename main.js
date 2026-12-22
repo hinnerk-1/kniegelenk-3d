@@ -36,6 +36,19 @@ let motionFrame = 0;
 let motionStepTimer = 0;
 let directionResetTimer = 0;
 
+// 3D-Modell: eine Zeichenfläche für Station 1 und 2, wird erst bei Bedarf geladen
+let specimenMode = 'bild';
+let knee3d = null;
+let knee3dLoading = null;
+let partInfo = new Map();
+let selectedPartId = null;
+let anatomyView = 'dreiviertel';
+let anatomyLayer = 'alle';
+const hiddenParts = new Set();
+const ghostParts = new Set();
+let motionView3d = 'innen';
+let showMuscles = true;
+
 let forceN = 1500;
 let areaCm2 = 8.0;
 let selectedMeniscusId = 'innenmeniskus';
@@ -104,10 +117,11 @@ function goToStation(id, { focus = true, scrollTop = true } = {}) {
   requestAnimationFrame(() => {
     if (id === 'anatomie') anatomyStage.refresh();
     if (id === 'bewegung') {
-      if (motionMode === 'dynamic') updateMotionUI();
+      if (motionMode !== 'specimen') updateMotionUI();
       sideSpecimenOverlay.refresh();
     }
     if (id === 'belastung') loadView.refresh();
+    sync3d();
   });
 
   if (focus) {
@@ -140,12 +154,17 @@ function initAnatomyControls() {
     anatomyStage.setShowAll(showAllLabels);
   });
 
+  for (const btn of document.querySelectorAll('[data-specimen-mode]')) {
+    btn.addEventListener('click', () => setSpecimenMode(btn.dataset.specimenMode));
+  }
+
   selectAnatomyStructure(selectedStructureId);
 }
 
-function selectAnatomyStructure(id) {
+function selectAnatomyStructure(id, partId = null) {
   const item = ANATOMY_STRUCTURES.find((s) => s.id === id) ?? ANATOMY_STRUCTURES[0];
   selectedStructureId = item.id;
+  selectedPartId = partId;
 
   $('structure-select').value = item.id;
   $('structure-swatch').style.background = item.color;
@@ -163,9 +182,221 @@ function selectAnatomyStructure(id) {
 
   const exploreBtn = $('structure-explore');
   exploreBtn.textContent = item.goLabel;
-  exploreBtn.onclick = () => goToStation(item.go);
+  exploreBtn.onclick = () => {
+    // Wer im 3D-Modell schaut, bleibt beim Wechsel in die Bewegung dort
+    if (item.go === 'bewegung' && specimenMode === '3d') setMotionMode('3d');
+    goToStation(item.go);
+  };
 
   anatomyStage.select(item.id);
+  updatePartUI();
+}
+
+// --- 3D-Modell (Station 1 und 2) ---
+function setSpecimenMode(mode) {
+  specimenMode = mode;
+  const is3d = mode === '3d';
+  $('anatomy-stage').hidden = is3d;
+  $('anatomy-3d').hidden = !is3d;
+  $('anatomy-views').hidden = !is3d;
+  $('anatomy-layers').hidden = !is3d;
+  $('toggle-labels').hidden = is3d;
+  for (const btn of document.querySelectorAll('[data-specimen-mode]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.specimenMode === mode));
+  }
+  $('anatomy-caption').textContent = is3d
+    ? '3D-Modell · Rechtes Knie in Streckung (0°)'
+    : 'Anatomisches Lehrpräparat · Rechtes Knie von vorn-außen (KI-Illustration)';
+  updatePartUI();
+  sync3d();
+  if (!is3d) requestAnimationFrame(() => anatomyStage.refresh());
+}
+
+/** Zeigt das 3D-Modell in der sichtbaren Station oder hält es an. */
+async function sync3d() {
+  const station = STATIONS[currentStationIndex].id;
+  const active = (station === 'anatomie' && specimenMode === '3d') || (station === 'bewegung' && motionMode === '3d');
+  if (!active) {
+    knee3d?.pause();
+    return;
+  }
+  const stage = $(station === 'anatomie' ? 'anatomy-3d' : 'motion-3d');
+  const message = stage.querySelector('.stage-message');
+  if (!knee3d) {
+    message.textContent = '3D-Modell wird geladen …';
+    message.hidden = false;
+    try {
+      await load3d();
+    } catch (error) {
+      console.warn('3D-Modell nicht verfügbar:', error);
+      message.textContent = 'Das 3D-Modell lässt sich auf diesem Gerät nicht anzeigen.';
+      return;
+    }
+    message.hidden = true;
+    // Während des Ladens kann jemand weitergeblättert haben
+    sync3d();
+    return;
+  }
+  message.hidden = true;
+
+  if (station === 'anatomie') {
+    knee3d.mount(stage, 'Drehbares 3D-Modell des rechten Kniegelenks in Streckung');
+    knee3d.setAngle(0);
+    knee3d.setLayer(anatomyLayer);
+    for (const id of hiddenParts) knee3d.setVisible(id, false);
+    for (const id of ghostParts) knee3d.setGhost(id, true);
+    knee3d.setView(anatomyView, { animate: false });
+  } else {
+    knee3d.mount(stage, 'Drehbares 3D-Modell des rechten Kniegelenks, beugbar von 0 bis 100 Grad');
+    knee3d.setLayer(showMuscles ? 'alle' : 'gelenk');
+    knee3d.setAngle(flexionAngle);
+    knee3d.setView(motionView3d, { animate: false });
+  }
+  updateViewButtons();
+  updatePartUI();
+}
+
+function load3d() {
+  knee3dLoading ??= Promise.all([
+    import('./src/knee3d-view.js'),
+    fetch('./assets-3d/strukturen.json').then((r) => {
+      if (!r.ok) throw new Error(`strukturen.json: ${r.status}`);
+      return r.json();
+    }),
+  ])
+    .then(async ([module, data]) => {
+      partInfo = new Map(data.strukturen.map((s) => [s.id, s]));
+      knee3d = await module.createKnee3d({ onPick: pickPart, onTurn: clearViewButtons, reducedMotion });
+      buildPartList();
+    })
+    .catch((error) => {
+      knee3dLoading = null; // beim nächsten Umschalten erneut versuchen
+      throw error;
+    });
+  return knee3dLoading;
+}
+
+function pickPart(id) {
+  if (STATIONS[currentStationIndex].id !== 'anatomie') return;
+  if (id === selectedPartId) selectAnatomyStructure(selectedStructureId);
+  else selectAnatomyStructure(partInfo.get(id)?.content_id, id);
+}
+
+/** Angetipptes Einzelteil oder alle Teile der gewählten Struktur. */
+function currentParts() {
+  if (selectedPartId) return [selectedPartId];
+  return [...partInfo.values()].filter((p) => p.content_id === selectedStructureId).map((p) => p.id);
+}
+
+function buildPartList() {
+  $('part-list').replaceChildren();
+  for (const id of partInfo.keys()) {
+    const row = document.createElement('li');
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.dataset.part = id;
+    box.setAttribute('aria-label', `${partInfo.get(id).name_de} anzeigen`);
+    box.addEventListener('change', () => setPartsHidden([id], !box.checked));
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.dataset.partPick = id;
+    btn.textContent = partInfo.get(id).name_de;
+    btn.addEventListener('click', () => pickPart(id));
+    row.append(box, btn);
+    $('part-list').append(row);
+  }
+}
+
+function setPartsHidden(ids, hidden) {
+  for (const id of ids) {
+    if (hidden) hiddenParts.add(id);
+    else hiddenParts.delete(id);
+    knee3d.setVisible(id, !hidden);
+  }
+  updatePartUI();
+}
+
+function updatePartUI() {
+  const active = specimenMode === '3d' && Boolean(knee3d);
+  $('part-actions').hidden = !active;
+  const part = active ? partInfo.get(selectedPartId) : null;
+  const note = $('structure-part');
+  note.hidden = !part;
+  if (part) {
+    const name = document.createElement('strong');
+    name.textContent = part.name_de;
+    const latin = document.createElement('em');
+    latin.textContent = part.name_lat;
+    note.replaceChildren(name, latin, part.funktion_kurz);
+  }
+  if (!active || STATIONS[currentStationIndex].id !== 'anatomie') {
+    knee3d?.highlight([]);
+    return;
+  }
+  const ids = currentParts();
+  knee3d.highlight(ids);
+  $('part-ghost').setAttribute('aria-pressed', String(ids.every((id) => knee3d.isGhost(id))));
+  $('part-hide').setAttribute('aria-pressed', String(ids.every((id) => !knee3d.isVisible(id))));
+  for (const box of $('part-list').querySelectorAll('input')) box.checked = knee3d.isVisible(box.dataset.part);
+  for (const btn of $('part-list').querySelectorAll('button')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.partPick === selectedPartId));
+  }
+}
+
+$('part-ghost').addEventListener('click', () => {
+  const ghost = $('part-ghost').getAttribute('aria-pressed') !== 'true';
+  for (const id of currentParts()) {
+    if (ghost) ghostParts.add(id);
+    else ghostParts.delete(id);
+    knee3d.setGhost(id, ghost);
+  }
+  updatePartUI();
+});
+
+$('part-hide').addEventListener('click', () => {
+  setPartsHidden(currentParts(), $('part-hide').getAttribute('aria-pressed') !== 'true');
+});
+
+function setAnatomyLayer(name) {
+  anatomyLayer = name;
+  hiddenParts.clear();
+  ghostParts.clear();
+  for (const btn of document.querySelectorAll('[data-layer3d]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.layer3d === name));
+  }
+  knee3d?.setLayer(name);
+  updatePartUI();
+}
+
+for (const btn of document.querySelectorAll('[data-layer3d]')) {
+  btn.addEventListener('click', () => {
+    setAnatomyLayer(btn.dataset.layer3d);
+    // Das Plateau erkennt man nur von oben; dieselbe Ansicht passt danach auch wieder zum ganzen Knie
+    if (btn.dataset.layer3d === 'menisken' || anatomyView === 'oben') setView3d('oben');
+  });
+}
+
+function setView3d(name) {
+  if (STATIONS[currentStationIndex].id === 'anatomie') anatomyView = name;
+  else motionView3d = name;
+  knee3d?.setView(name);
+  updateViewButtons();
+}
+
+function updateViewButtons() {
+  for (const btn of document.querySelectorAll('[data-view3d]')) {
+    const chosen = btn.closest('#anatomy-views') ? anatomyView : motionView3d;
+    btn.setAttribute('aria-pressed', String(btn.dataset.view3d === chosen));
+  }
+}
+
+/** Von Hand gedreht: Keine der festen Blickrichtungen trifft mehr zu. */
+function clearViewButtons() {
+  for (const btn of document.querySelectorAll('[data-view3d]')) btn.setAttribute('aria-pressed', 'false');
+}
+
+for (const btn of document.querySelectorAll('[data-view3d]')) {
+  btn.addEventListener('click', () => setView3d(btn.dataset.view3d));
 }
 
 // Übung 1: Sehne oder Band?
@@ -231,16 +462,21 @@ const sideSpecimenOverlay = createStaticPinOverlay({
 function setMotionMode(mode) {
   motionMode = mode;
   $('motion-dynamic-wrap').hidden = mode !== 'dynamic';
+  $('motion-3d').hidden = mode !== '3d';
   $('motion-specimen-wrap').hidden = mode !== 'specimen';
-  // Regler und Anzeigen gehören zum beweglichen Modell, nicht zum Standbild
-  for (const part of document.querySelectorAll('[data-dynamic-only]')) part.hidden = mode !== 'dynamic';
+  // Regler und Anzeigen gehören zu den beweglichen Modellen, nicht zum Standbild
+  for (const part of document.querySelectorAll('[data-motion-only]')) {
+    part.hidden = !part.dataset.motionOnly.split(' ').includes(mode);
+  }
   for (const btn of document.querySelectorAll('[data-motion-mode]')) {
     btn.setAttribute('aria-pressed', String(btn.dataset.motionMode === mode));
   }
   $('motion-caption').textContent =
     mode === 'dynamic'
       ? 'Funktionsmodell in Seitenansicht · Ziehe am Unterschenkel oder nutze den Regler'
-      : 'Seitliches Lehrpräparat (0° Streckung) · Ausgangspunkt für das bewegliche Funktionsmodell';
+      : mode === '3d'
+        ? '3D-Modell · Rechtes Knie, frei drehbar'
+        : 'Seitliches Lehrpräparat (0° Streckung) · Ausgangspunkt für das bewegliche Funktionsmodell';
   if (mode === 'specimen') {
     stopMotionPlayback();
     clearTimeout(directionResetTimer);
@@ -251,6 +487,7 @@ function setMotionMode(mode) {
   } else {
     updateMotionUI();
   }
+  sync3d();
 }
 
 for (const btn of document.querySelectorAll('[data-motion-mode]')) {
@@ -266,7 +503,7 @@ function initMotionPresets() {
     btn.textContent = `${preset.label} (${preset.angle}°)`;
     btn.addEventListener('click', () => {
       stopMotionPlayback();
-      if (motionMode !== 'dynamic') setMotionMode('dynamic');
+      if (motionMode === 'specimen') setMotionMode('dynamic');
       motionSituation = preset.situation;
       animateAngleTo(preset.angle);
     });
@@ -290,11 +527,12 @@ function setFlexionAngle(nextAngle, detectDirection = false) {
 
 function updateMotionUI() {
   const k = kneeKinematics(flexionAngle, motionSituation);
-  motionView.render(flexionAngle, motionSituation, showBands);
+  if (motionMode === '3d') knee3d?.setAngle(flexionAngle);
+  else motionView.render(flexionAngle, motionSituation, showBands);
 
   $('flexion-range').value = String(Math.round(flexionAngle));
   $('flexion-value').textContent = `${Math.round(flexionAngle)}°`;
-  if (motionMode === 'dynamic') {
+  if (motionMode !== 'specimen') {
     $('motion-phase').textContent = k.phaseLabel;
   }
 
@@ -344,7 +582,7 @@ function animateAngleTo(target) {
     const p = Math.min(1, (now - t0) / duration);
     const eased = 0.5 - Math.cos(p * Math.PI) / 2;
     flexionDirection = p < 0.98 ? dir : 0;
-    flexionAngle = Math.round(start + (target - start) * eased);
+    flexionAngle = p < 1 ? start + (target - start) * eased : target;
     updateMotionUI();
     if (p < 1) {
       motionFrame = requestAnimationFrame(step);
@@ -368,12 +606,12 @@ function stopMotionPlayback() {
 }
 
 function startMotionCycle() {
-  if (motionMode !== 'dynamic') setMotionMode('dynamic');
+  if (motionMode === 'specimen') setMotionMode('dynamic');
   motionPlaying = true;
   $('btn-play-motion').textContent = playButtonLabel();
 
   if (reducedMotion.matches) {
-    const stops = [0, 30, 65, 100, 65, 0];
+    const stops = [0, 30, 65, 100, 65, 30];
     let stepIdx = 0;
     const nextStop = () => {
       if (!motionPlaying) return;
@@ -388,23 +626,17 @@ function startMotionCycle() {
     return;
   }
 
-  let dir = flexionAngle >= MAX_FLEXION_DEG - 10 ? -1 : 1;
+  // Kosinus statt gleichbleibendem Tempo: An beiden Enden wird die Bewegung sanft abgebremst
+  const half = MAX_FLEXION_DEG / 2;
+  let phase = Math.acos(1 - flexionAngle / half);
   let last = performance.now();
   const loop = (now) => {
     if (!motionPlaying) return;
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    const next = flexionAngle + dir * 48 * dt;
-    if (next >= MAX_FLEXION_DEG) {
-      flexionAngle = MAX_FLEXION_DEG;
-      dir = -1;
-    } else if (next <= 0) {
-      flexionAngle = 0;
-      dir = 1;
-    } else {
-      flexionAngle = next;
-    }
-    flexionDirection = dir;
+    phase = (phase + dt * 0.96) % (2 * Math.PI);
+    flexionAngle = half * (1 - Math.cos(phase));
+    flexionDirection = phase < Math.PI ? 1 : -1;
     updateMotionUI();
     motionFrame = requestAnimationFrame(loop);
   };
@@ -413,7 +645,6 @@ function startMotionCycle() {
 
 $('flexion-range').addEventListener('input', (e) => {
   stopMotionPlayback();
-  if (motionMode !== 'dynamic') setMotionMode('dynamic');
   setFlexionAngle(Number(e.target.value), true);
 });
 
@@ -430,6 +661,12 @@ $('btn-show-bands').addEventListener('click', () => {
   showBands = !showBands;
   $('btn-show-bands').setAttribute('aria-pressed', String(showBands));
   updateMotionUI();
+});
+
+$('btn-show-muscles').addEventListener('click', () => {
+  showMuscles = !showMuscles;
+  $('btn-show-muscles').setAttribute('aria-pressed', String(showMuscles));
+  knee3d?.setLayer(showMuscles ? 'alle' : 'gelenk');
 });
 
 reducedMotion.addEventListener('change', () => {
@@ -722,6 +959,9 @@ $('reset').addEventListener('click', () => {
     showAllLabels = false;
     $('toggle-labels').setAttribute('aria-pressed', 'false');
     anatomyStage.setShowAll(false);
+    anatomyView = 'dreiviertel';
+    setAnatomyLayer('alle');
+    setSpecimenMode('bild');
     selectAnatomyStructure('kreuzbaender');
     tvlIndex = 0;
     tvlAnswers.clear();
@@ -731,6 +971,9 @@ $('reset').addEventListener('click', () => {
     stopMotionPlayback();
     setMotionMode('dynamic');
     showBands = true;
+    showMuscles = true;
+    $('btn-show-muscles').setAttribute('aria-pressed', 'true');
+    motionView3d = 'innen';
     motionSituation = 'koerpergewicht';
     $('btn-show-bands').setAttribute('aria-pressed', 'true');
     setFlexionAngle(0);
@@ -769,6 +1012,7 @@ window.__knie = {
   selectAnatomyStructure,
   setFlexionAngle,
   setMotionMode,
+  setSpecimenMode,
   setLoad(f, a) {
     forceN = f;
     areaCm2 = a;
@@ -778,6 +1022,9 @@ window.__knie = {
     station: STATIONS[currentStationIndex].id,
     selectedStructureId,
     flexionAngle,
+    specimenMode,
+    motionMode,
+    bereit3d: Boolean(knee3d),
     forceN,
     areaCm2,
   }),

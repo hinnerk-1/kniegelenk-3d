@@ -24,13 +24,14 @@ Im Mittelpunkt steht der Erkenntnisgewinn durch direkte Interaktion nach dem Ler
 ## Technische und gestalterische Regeln
 - Gestalterische Referenz: `DESIGN.md` („Lernmodell-Designsystem — Anatomisches Präparat“).
 - Statische HTML/CSS/JS-Anwendung ohne Build-Prozess, GitHub-Pages-kompatibel (`hinnerk-1/kniegelenk-3d`).
-- Keine externen Abhängigkeiten (Offline-First), relative Pfade.
+- Nichts von fremden Servern laden (Offline-First), relative Pfade; three.js liegt für das 3D-Modell in `vendor/` bei.
 - Einheitliches Abstandsraster: `4, 8, 12, 16, 24, 32, 48 px`; Bedienelemente mindestens `44 px` hoch.
 - Optimiert für Smartphone (`390 px`), iPad hoch (`820 × 1180`) und quer (`1180 × 820`) sowie Desktop; Safari-kompatibel (macOS & iOS).
 - Tastaturbedienung, sichtbarer Fokus (`3 px` `#ba6a13`, `3 px` Abstand), `prefers-reduced-motion`, kein blockiertes Scrollen, kein unbeabsichtigtes Zoomen.
-- Echte 3D-Verfahren nur bei funktionalem/didaktischem Mehrwert (hier nicht nötig: hochwertige Präparat-Illustrationen + präzise 2D-Kinematik und Querschnitt sind klarer und robuster).
+- Echte 3D-Verfahren nur bei funktionalem/didaktischem Mehrwert (Standard bleiben Präparat-Illustration und 2D-Funktionsmodell; das 3D-Modell ist in Station 1 und 2 zuschaltbar und wird erst dann geladen).
 
 ## Stand
+- 22.12.2026: 3D-Prototyp in Station 1 und 2 übernommen (ein Modell statt zwei), Beugebereich des 3D-Modells auf `0°`–`100°` erweitert und an das Funktionsmodell angeglichen.
 - 21.12.2026: Vollständig umgesetzt und geprüft.
   - Alle drei Präparat-Illustrationen inhaltlich zugeordnet und per Koordinatenraster kalibriert.
   - Drei Stationen (Anatomie entdecken, Bewegung verstehen inkl. Roll-Gleit-Kinematik & Seitenpräparat-Vergleich, Belastung und Menisken inkl. $p = F/A$ & Keil-Querschnitt), drei Übungen, sieben „Stimmt das?“-Karten mit Modell-Sprung und Modellgrenzen-Dialog umgesetzt.

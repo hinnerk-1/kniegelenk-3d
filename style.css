@@ -568,6 +568,109 @@ figcaption {
   padding: 8px 12px;
 }
 
+.segments [data-specimen-mode="3d"],
+.segments [data-motion-mode="3d"] {
+  white-space: nowrap;
+}
+
+/* Blickrichtungen des 3D-Modells: gleiche Leiste, ruhiger als der Darstellungs-Umschalter */
+.view-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.view-choices.is-centered {
+  justify-content: center;
+}
+
+.view-choices button {
+  padding: 8px 12px;
+  font-size: 0.88rem;
+}
+
+.stage-3d canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.stage-3d canvas:active {
+  cursor: grabbing;
+}
+
+.stage-message {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: var(--deep);
+  font-weight: 650;
+}
+
+.part-note {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+.part-note strong,
+.part-note em {
+  display: block;
+}
+
+.part-note em {
+  color: var(--muted);
+}
+
+.part-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.part-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.part-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.part-list input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 10px 0 10px 4px;
+  accent-color: var(--teal);
+}
+
+.part-list button {
+  flex: 1;
+  border-color: transparent;
+  background: transparent;
+  text-align: left;
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.part-list button[aria-pressed="true"] {
+  background: #e3f0ee;
+  border-color: var(--teal);
+  color: var(--deep);
+}
+
 .phase-tag {
   font-size: 0.88rem;
   font-weight: 650;
@@ -1128,9 +1231,20 @@ dialog::backdrop {
   }
 
   .segments button {
-    flex: 1;
-    padding: 8px;
-    font-size: 0.88rem;
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 8px 4px;
+    font-size: 0.82rem;
+  }
+
+  .view-choices {
+    width: 100%;
+  }
+
+  .view-choices button {
+    flex: 1 1 auto;
+    padding: 8px 4px;
+    font-size: 0.82rem;
   }
 
   .foot-note {
