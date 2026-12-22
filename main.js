@@ -369,7 +369,7 @@ function startMotionCycle() {
   $('btn-play-motion').textContent = playButtonLabel();
 
   if (reducedMotion.matches) {
-    const stops = [0, 30, 65, 105, 125, 65, 0];
+    const stops = [0, 30, 65, 100, 65, 0];
     let stepIdx = 0;
     const nextStop = () => {
       if (!motionPlaying) return;
@@ -384,7 +384,7 @@ function startMotionCycle() {
     return;
   }
 
-  let dir = flexionAngle >= 120 ? -1 : 1;
+  let dir = flexionAngle >= MAX_FLEXION_DEG - 10 ? -1 : 1;
   let last = performance.now();
   const loop = (now) => {
     if (!motionPlaying) return;

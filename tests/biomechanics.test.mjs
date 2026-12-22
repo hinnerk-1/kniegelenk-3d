@@ -17,7 +17,7 @@ function check(name, fn) {
   passed++;
 }
 
-check('Kinematik begrenzt Winkel sauber auf 0° bis 130° ohne NaN', () => {
+check('Kinematik begrenzt Winkel sauber auf 0° bis 100° ohne NaN', () => {
   for (const raw of [-40, 0, 15, 25, 65, 90, 105, 130, 220, Number.NaN]) {
     const k = kneeKinematics(raw);
     assert.ok(k.angleDeg >= 0 && k.angleDeg <= MAX_FLEXION_DEG);
@@ -27,13 +27,13 @@ check('Kinematik begrenzt Winkel sauber auf 0° bis 130° ohne NaN', () => {
   }
 });
 
-check('Roll-Gleit-Verhältnis wechselt von rollbetont (0°) zu gleitbetont (130°)', () => {
+check('Roll-Gleit-Verhältnis wechselt von rollbetont (0°) zu gleitbetont (100°)', () => {
   const ext = kneeKinematics(0);
   const mid = kneeKinematics(65);
-  const deep = kneeKinematics(130);
+  const deep = kneeKinematics(MAX_FLEXION_DEG);
   assert.ok(ext.rollFraction > 0.55, 'Bei 0° soll Rollen überwiegen');
   assert.ok(mid.glideFraction > mid.rollFraction, 'Bei 65° soll Gleiten überwiegen');
-  assert.ok(deep.glideFraction > 0.8, 'Bei 130° dominiert das Gleiten');
+  assert.ok(deep.glideFraction > 0.8, 'Bei 100° dominiert das Gleiten');
   assert.ok(Math.abs(deep.rollFraction + deep.glideFraction - 1) < 1e-9);
   assert.ok(deep.contactShiftPx > ext.contactShiftPx, 'Kontaktpunkt wandert beim Beugen nach hinten');
   assert.ok(deep.contactShiftPx < deep.pureRollShiftPx * 0.4, 'Durch Gleiten bleibt der Kontaktpunkt auf dem Plateau');
@@ -41,7 +41,7 @@ check('Roll-Gleit-Verhältnis wechselt von rollbetont (0°) zu gleitbetont (130�
 
 check('Kniescheibensehne bleibt über den gesamten Beugebereich nahezu konstant lang', () => {
   const lengths = [];
-  for (let a = 0; a <= 130; a += 10) {
+  for (let a = 0; a <= MAX_FLEXION_DEG; a += 10) {
     lengths.push(kneeKinematics(a).patellarTendonLength);
   }
   const minL = Math.min(...lengths);
@@ -52,14 +52,14 @@ check('Kniescheibensehne bleibt über den gesamten Beugebereich nahezu konstant 
 
 check('Kniescheibe gleitet beim Beugen nach unten und erhöht ihren Anpressdruck', () => {
   const ext = kneeKinematics(0);
-  const deep = kneeKinematics(120);
+  const deep = kneeKinematics(MAX_FLEXION_DEG);
   assert.ok(deep.patella.y > ext.patella.y + 40, 'Kniescheibe gleitet nach unten');
   assert.ok(deep.patellaPressureRel > ext.patellaPressureRel * 2.5, 'Anpressdruck steigt bei tiefer Beugung');
 });
 
 check('Seitenbänder entspannen sich beim Beugen, hinteres Kreuzband spannt an', () => {
   const ext = kneeKinematics(0);
-  const bent = kneeKinematics(105);
+  const bent = kneeKinematics(MAX_FLEXION_DEG);
   assert.ok(ext.collateralTension > bent.collateralTension + 0.35);
   assert.ok(bent.pclTension > ext.pclTension + 0.25);
 });

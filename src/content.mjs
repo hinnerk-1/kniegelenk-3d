@@ -180,14 +180,14 @@ export const MOTION_PRESETS = [
   {
     id: 'kniebeuge',
     label: 'Kniebeuge',
-    angle: 105,
+    angle: 100,
     situation: 'koerpergewicht',
     note: 'Dein Körpergewicht beugt das Knie, der Oberschenkelstrecker bremst und hält. Dabei wird die Kniescheibe kräftig in ihre Gleitrinne gedrückt.',
   },
   {
     id: 'landung',
     label: 'Landung abfedern',
-    angle: 125,
+    angle: 90,
     situation: 'koerpergewicht',
     note: 'Beim Landen drückt dein Körper das Knie in die Beugung. Vor allem der Oberschenkelstrecker bremst. Das Beugen verlängert den Bremsweg und schützt Knochen und Knorpel.',
   },
@@ -340,7 +340,7 @@ export const QUIZ_CARDS = [
     correct: false,
     explanation: 'Sie schützt zwar auch von vorn, wirkt aber mechanisch vor allem als Umlenkrolle: Sie hält die Sehne auf Abstand und vergrößert den Hebelarm des Streckmuskels.',
     checkLabel: 'Kniescheibe beim Beugen zeigen',
-    action: { station: 'bewegung', angle: 105 },
+    action: { station: 'bewegung', angle: 100 },
   },
   {
     statement: 'Verkleinert sich die Kontaktfläche im Knie auf die Hälfte, verdoppelt sich bei gleicher Kraft der mittlere Druck.',

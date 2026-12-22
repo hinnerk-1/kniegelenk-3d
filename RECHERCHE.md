@@ -29,7 +29,7 @@ Stand: 21.12.2026
 ## 3. Fachliche Grundlagen für das vereinfachte Berechnungsmodell
 
 ### 3.1 Kinematik in der Sagittalebene (Station 2)
-- **Bewegungsbereich im Modell:** `0°` (vollständige Streckung) bis `130°` (tiefe Beugung / Hocken). Dies deckt Alltagsbewegungen von Stehen (`0°`), Gehen (`~60°` Schwungphase), Treppensteigen (`~65°–80°`), Kniebeuge (`~100°–110°`) bis tiefes Hocken/Abfedern (`~125°`) ab.
+- **Bewegungsbereich im Modell:** `0°` (vollständige Streckung) bis `100°`. Das entspricht der parallelen Kniebeuge (0–100°, Escamilla 2001) und deckt Stehen (`0°`), Gehen (`~60°` Schwungphase) und Treppe (`~65°–80°`) ab. Für die abgefederte Landung steht `90°`, die Grenze zwischen harter und weicher Landung bei DeVita & Skelly 1992. Tiefere Stellungen ließen sich im Schema nicht mehr lesbar darstellen.
 - **Roll-Gleit-Mechanismus:**
   - Da die Oberschenkelrollen (Femurkondylen) eine deutlich größere Bogenlänge besitzen als das flache Schienbeinplateau, würden sie bei reinem Rollen nach hinten vom Plateau abrollen.
   - Zu Beginn der Beugung (`0°–25°`) überwiegt das **Rollen** (Kontaktpunkt wandert nach hinten); ab ca. `25°` nimmt das **Gleiten** (Drehen auf nahezu gleichbleibender Stelle) stark zu, sodass der Kontaktpunkt sicher auf dem Schienbeinplateau bleibt.

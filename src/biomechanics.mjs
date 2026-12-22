@@ -2,7 +2,8 @@
 // und vereinfachte Lastverteilung (p = F / A) im Kniegelenk.
 // Keine DOM-Abhängigkeiten -> eigenständig testbar in Node.
 
-export const MAX_FLEXION_DEG = 130;
+export const MAX_FLEXION_DEG = 100; // bis zur parallelen Kniebeuge
+const CURVE_SPAN_DEG = 130; // Bezugsspanne der Kurven für Muskel- und Bandspannung
 export const BODY_MASS_KG = 60;
 export const GRAVITY_N_PER_KG = 10; // Sek-I-Rundung: 60 kg -> 600 N Gewichtskraft
 export const BODY_WEIGHT_N = BODY_MASS_KG * GRAVITY_N_PER_KG;
@@ -49,21 +50,21 @@ export function tibiaLocalToWorld(local, origin, angleDeg) {
 }
 
 /**
- * Berechnet die vereinfachte sagittale Knie-Kinematik für einen Beugewinkel von 0° bis 130°.
- * @param {number} rawAngleDeg Beugewinkel in Grad (0° = gestreckt, 130° = tief gebeugt)
+ * Berechnet die vereinfachte sagittale Knie-Kinematik für einen Beugewinkel von 0° bis 100°.
+ * @param {number} rawAngleDeg Beugewinkel in Grad (0° = gestreckt, 100° = stark gebeugt)
  * @param {'koerpergewicht'|'frei'} situation Bein trägt das Körpergewicht oder schwingt frei
  */
 export function kneeKinematics(rawAngleDeg, situation = 'koerpergewicht') {
   const angleDeg = clamp(rawAngleDeg, 0, MAX_FLEXION_DEG);
   const rad = (angleDeg * Math.PI) / 180;
-  const norm = angleDeg / MAX_FLEXION_DEG;
+  const norm = angleDeg / CURVE_SPAN_DEG;
 
   const { condyleCenter: C, condyleRadius: R, jointGap, maxContactShiftPx, rollDecayRad } = SAGITTAL;
 
   // Roll-Gleit-Modell: Zu Beginn (0–25°) überwiegt das Rollen (Kontaktpunkt wandert rasch nach hinten),
   // danach dominiert zunehmend das Gleiten, damit der Oberschenkel auf dem Schienbeinplateau bleibt.
   const contactShiftPx = maxContactShiftPx * (1 - Math.exp(-rad / rollDecayRad));
-  const pureRollShiftPx = R * rad; // Würde bei 130° über 100 px wandern und vom Plateau abrollen
+  const pureRollShiftPx = R * rad; // Würde bei 100° fast 80 px wandern und vom Plateau abrollen
 
   // Momentaner Rollanteil (Verhältnis aus tatsächlicher Kontaktpunkt-Wanderung zu reinem Rollen)
   const rawRollRatio = (maxContactShiftPx / (R * rollDecayRad)) * Math.exp(-rad / rollDecayRad);
