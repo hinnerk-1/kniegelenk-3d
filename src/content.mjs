@@ -161,32 +161,58 @@ export const TENDON_VS_LIGAMENT_TASKS = [
 ];
 
 // Alltagsstellungen für Station 2 (Bewegung verstehen)
+// situation: Trägt das Bein das Körpergewicht oder wird der Unterschenkel frei angehoben?
 export const MOTION_PRESETS = [
   {
     id: 'stehen',
     label: 'Stehen',
     angle: 0,
+    situation: 'koerpergewicht',
     note: 'Im aufrechten Stand ist das Knie gestreckt. Die Seitenbänder sind gespannt und stabilisieren das Gelenk mit wenig Muskelarbeit.',
   },
   {
     id: 'treppe',
-    label: 'Treppensteigen',
+    label: 'Treppe',
     angle: 65,
-    note: 'Beim Hochsteigen zieht der Oberschenkelstrecker kräftig über die Kniescheibe und streckt das Bein gegen dein Körpergewicht.',
+    situation: 'koerpergewicht',
+    note: 'Treppauf streckt der Oberschenkelstrecker das Bein gegen dein Körpergewicht. Treppab bremst derselbe Muskel das Beugen.',
   },
   {
     id: 'kniebeuge',
     label: 'Kniebeuge',
     angle: 105,
-    note: 'Bei starker Beugung gleitet die Oberschenkelrolle weitgehend auf dem hinteren Schienbeinplateau. Die Kniescheibe wird kräftig in ihre Gleitrinne gedrückt.',
+    situation: 'koerpergewicht',
+    note: 'Dein Körpergewicht beugt das Knie, der Oberschenkelstrecker bremst und hält. Dabei wird die Kniescheibe kräftig in ihre Gleitrinne gedrückt.',
   },
   {
     id: 'landung',
     label: 'Landung abfedern',
     angle: 125,
-    note: 'Beim Abfedern einer Landung bremsen Streck- und Beugemuskulatur gemeinsam. Die Beugung verlängert den Bremsweg und schützt Knochen und Knorpel.',
+    situation: 'koerpergewicht',
+    note: 'Beim Landen drückt dein Körper das Knie in die Beugung. Vor allem der Oberschenkelstrecker bremst. Das Beugen verlängert den Bremsweg und schützt Knochen und Knorpel.',
+  },
+  {
+    id: 'anheben',
+    label: 'Bein frei anheben',
+    angle: 90,
+    situation: 'frei',
+    note: 'Du stehst auf dem anderen Bein und hebst die Ferse nach hinten. Jetzt zieht die hintere Beugemuskulatur, der Strecker lässt locker.',
   },
 ];
+
+// Hinweistext beim Verändern des Winkels, je nach Situation und Bewegungsrichtung
+export const MOTION_HINTS = {
+  koerpergewicht: {
+    beugen: 'Beugen unter Körpergewicht: Dein Gewicht beugt das Knie. Der Oberschenkelstrecker bremst die Bewegung.',
+    strecken: 'Strecken unter Körpergewicht: Der Oberschenkelstrecker zieht über Sehnen und Kniescheibe und hebt deinen Körper.',
+    halten: 'Unter Körpergewicht hält vor allem der Oberschenkelstrecker das gebeugte Knie.',
+  },
+  frei: {
+    beugen: 'Bein frei anheben: Die hintere Beugemuskulatur zieht den Unterschenkel nach hinten oben.',
+    strecken: 'Bein frei absenken: Der Unterschenkel sinkt durch sein Gewicht. Die Beugemuskulatur bremst ihn.',
+    halten: 'Bein frei angehoben: Die hintere Beugemuskulatur hält den Unterschenkel.',
+  },
+};
 
 // Ankerpunkte auf der statischen Seitenansicht (assets/knie-seite.jpg) für die Referenzansicht (0°)
 export const SIDE_SPECIMEN_PINS = [

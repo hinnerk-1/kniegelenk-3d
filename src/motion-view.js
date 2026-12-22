@@ -338,9 +338,9 @@ export function createMotionView(svg, { onAngleChange }) {
     onAngleChange(next, true);
   });
 
-  function render(angleDeg, direction = 0, showBands = true) {
+  function render(angleDeg, situation = 'koerpergewicht', showBands = true) {
     currentAngle = angleDeg;
-    const k = kneeKinematics(angleDeg, direction);
+    const k = kneeKinematics(angleDeg, situation);
     const { tibiaOrigin, patella, tuberosity, hamstringInsert, lclFibula, aclTibia, pclTibia, contactFemur } = k;
 
     // 1. Unterschenkel positionieren & rotieren (-angleDeg = nach hinten beugen)

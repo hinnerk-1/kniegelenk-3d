@@ -63,11 +63,24 @@ check('Seitenbänder entspannen sich beim Beugen, hinteres Kreuzband spannt an',
   assert.ok(bent.pclTension > ext.pclTension + 0.25);
 });
 
-check('Gegenspielerprinzip: Streckbewegung aktiviert Strecker, Beugebewegung aktiviert Beuger', () => {
-  const extending = kneeKinematics(50, -1);
-  const flexing = kneeKinematics(50, +1);
-  assert.ok(extending.quadActivity > extending.hamActivity + 0.5);
-  assert.ok(flexing.hamActivity > flexing.quadActivity + 0.3);
+check('Unter Körpergewicht trägt der Strecker in jeder Beugestellung, frei angehoben die Beuger', () => {
+  for (const angle of [30, 65, 90, MAX_FLEXION_DEG]) {
+    const belastet = kneeKinematics(angle, 'koerpergewicht');
+    const frei = kneeKinematics(angle, 'frei');
+    assert.ok(belastet.quadActivity > belastet.hamActivity + 0.25, `Strecker führt bei ${angle}°`);
+    assert.ok(frei.hamActivity > frei.quadActivity + 0.3, `Beuger führen bei ${angle}°`);
+  }
+});
+
+check('Muskelbalken ändern sich ohne Sprung', () => {
+  for (const situation of ['koerpergewicht', 'frei']) {
+    for (let a = 1; a <= MAX_FLEXION_DEG; a++) {
+      const vor = kneeKinematics(a - 1, situation);
+      const nach = kneeKinematics(a, situation);
+      assert.ok(Math.abs(nach.quadActivity - vor.quadActivity) < 0.02);
+      assert.ok(Math.abs(nach.hamActivity - vor.hamActivity) < 0.02);
+    }
+  }
 });
 
 check('Lastverteilung rechnet exakt p = F / A und skaliert umgekehrt proportional zur Fläche', () => {

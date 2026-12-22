@@ -3,6 +3,7 @@ import {
   ANATOMY_STRUCTURES,
   LOAD_PRESETS,
   MENISCUS_STRUCTURES,
+  MOTION_HINTS,
   MOTION_PRESETS,
   MOTION_SEQUENCE,
   QUIZ_CARDS,
@@ -27,6 +28,7 @@ let showAllLabels = false;
 let motionMode = 'dynamic';
 let flexionAngle = 0;
 let flexionDirection = 0;
+let motionSituation = 'koerpergewicht';
 let showBands = true;
 let motionPlaying = false;
 let motionFrame = 0;
@@ -255,18 +257,19 @@ function initMotionPresets() {
   for (const preset of MOTION_PRESETS) {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.dataset.presetAngle = String(preset.angle);
+    btn.dataset.preset = preset.id;
     btn.textContent = `${preset.label} (${preset.angle}°)`;
     btn.addEventListener('click', () => {
       stopMotionPlayback();
       if (motionMode !== 'dynamic') setMotionMode('dynamic');
-      animateAngleTo(preset.angle, preset.note);
+      motionSituation = preset.situation;
+      animateAngleTo(preset.angle);
     });
     wrap.append(btn);
   }
 }
 
-function setFlexionAngle(nextAngle, detectDirection = false, customNote = null) {
+function setFlexionAngle(nextAngle, detectDirection = false) {
   const clamped = Math.max(0, Math.min(MAX_FLEXION_DEG, Math.round(nextAngle)));
   if (detectDirection && clamped !== flexionAngle) {
     flexionDirection = Math.sign(clamped - flexionAngle);
@@ -277,12 +280,12 @@ function setFlexionAngle(nextAngle, detectDirection = false, customNote = null) 
     }, 650);
   }
   flexionAngle = clamped;
-  updateMotionUI(customNote);
+  updateMotionUI();
 }
 
-function updateMotionUI(customNote = null) {
-  const k = kneeKinematics(flexionAngle, flexionDirection);
-  motionView.render(flexionAngle, flexionDirection, showBands);
+function updateMotionUI() {
+  const k = kneeKinematics(flexionAngle, motionSituation);
+  motionView.render(flexionAngle, motionSituation, showBands);
 
   $('flexion-range').value = String(flexionAngle);
   $('flexion-value').textContent = `${flexionAngle}°`;
@@ -300,34 +303,34 @@ function updateMotionUI(customNote = null) {
       : `Die Rolle gleitet zunehmend auf der Stelle (+${fmtDec(k.contactShiftMm)} mm nach hinten) – sonst würde sie vom Plateau abrollen.`;
 
   $('quad-meter').style.width = `${Math.round(k.quadActivity * 100)}%`;
+  $('muscle-situation').textContent = motionSituation === 'frei' ? 'Bein frei' : 'unter Körpergewicht';
   $('ham-meter').style.width = `${Math.round(k.hamActivity * 100)}%`;
   $('collat-meter').style.width = `${Math.round(k.collateralTension * 100)}%`;
   $('cruciate-meter').style.width = `${Math.round(((k.aclTension + k.pclTension) / 2) * 100)}%`;
   $('rotation-note').textContent = k.rotationNote;
 
   // Aktiven Alltags-Preset markieren
+  // Nur in Ruhe: Während der Bewegung zählt der Hinweis zur Richtung.
   let matchedPreset = null;
   for (const btn of $('motion-presets').children) {
-    const match = Math.abs(Number(btn.dataset.presetAngle) - flexionAngle) <= 3;
+    const preset = MOTION_PRESETS.find((p) => p.id === btn.dataset.preset);
+    const match =
+      flexionDirection === 0 && preset.situation === motionSituation && Math.abs(preset.angle - flexionAngle) <= 3;
     btn.setAttribute('aria-pressed', String(match));
-    if (match) matchedPreset = MOTION_PRESETS.find((p) => p.angle === Number(btn.dataset.presetAngle));
+    if (match) matchedPreset = preset;
   }
 
+  const hints = MOTION_HINTS[motionSituation];
   $('motion-note').textContent =
-    customNote ??
     matchedPreset?.note ??
-    (flexionDirection < 0
-      ? 'Strecken: Der Oberschenkelstrecker zieht über die Sehnen und die Kniescheibe den Unterschenkel nach vorn.'
-      : flexionDirection > 0
-        ? 'Beugen: Die hintere Beugemuskulatur zieht den Unterschenkel nach hinten, der Strecker gibt kontrolliert nach.'
-        : 'Beuge- und Streckmuskulatur arbeiten als Gegenspieler. Ziehe das Bein weiter, um den Wechsel von Rollen zu Gleiten zu sehen.');
+    (flexionDirection < 0 ? hints.strecken : flexionDirection > 0 ? hints.beugen : hints.halten);
 }
 
-function animateAngleTo(target, note = null) {
+function animateAngleTo(target) {
   stopMotionPlayback();
   if (reducedMotion.matches || Math.abs(target - flexionAngle) < 2) {
     flexionDirection = 0;
-    setFlexionAngle(target, false, note);
+    setFlexionAngle(target);
     return;
   }
   const start = flexionAngle;
@@ -340,7 +343,7 @@ function animateAngleTo(target, note = null) {
     const eased = 0.5 - Math.cos(p * Math.PI) / 2;
     flexionDirection = p < 0.98 ? dir : 0;
     flexionAngle = Math.round(start + (target - start) * eased);
-    updateMotionUI(p >= 1 ? note : null);
+    updateMotionUI();
     if (p < 1) {
       motionFrame = requestAnimationFrame(step);
     }
@@ -647,6 +650,7 @@ function applyQuizAction(action) {
   if (action.structure) selectAnatomyStructure(action.structure);
   if (action.angle !== undefined) {
     setMotionMode('dynamic');
+    motionSituation = 'koerpergewicht';
     animateAngleTo(action.angle);
   }
   if (action.forceN !== undefined || action.areaCm2 !== undefined) {
@@ -720,6 +724,7 @@ $('reset').addEventListener('click', () => {
     stopMotionPlayback();
     setMotionMode('dynamic');
     showBands = true;
+    motionSituation = 'koerpergewicht';
     $('btn-show-bands').setAttribute('aria-pressed', 'true');
     setFlexionAngle(0);
     resetSequence();

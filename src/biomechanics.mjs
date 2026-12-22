@@ -51,9 +51,9 @@ export function tibiaLocalToWorld(local, origin, angleDeg) {
 /**
  * Berechnet die vereinfachte sagittale Knie-Kinematik für einen Beugewinkel von 0° bis 130°.
  * @param {number} rawAngleDeg Beugewinkel in Grad (0° = gestreckt, 130° = tief gebeugt)
- * @param {number} direction Bewegungsrichtung (-1 = Strecken, 0 = Halten, +1 = Beugen)
+ * @param {'koerpergewicht'|'frei'} situation Bein trägt das Körpergewicht oder schwingt frei
  */
-export function kneeKinematics(rawAngleDeg, direction = 0) {
+export function kneeKinematics(rawAngleDeg, situation = 'koerpergewicht') {
   const angleDeg = clamp(rawAngleDeg, 0, MAX_FLEXION_DEG);
   const rad = (angleDeg * Math.PI) / 180;
   const norm = angleDeg / MAX_FLEXION_DEG;
@@ -124,29 +124,17 @@ export function kneeKinematics(rawAngleDeg, direction = 0) {
     ? Math.abs((C.x - patella.x) * dyT - (C.y - patella.y) * dxT) / patellarTendonLength
     : 0;
 
-  // Muskel-Gegenspieler (Antagonisten):
-  // - Bei Streckung (direction < 0) oder unter Haltebelastung in Beugung (z. B. Kniebeuge/Treppe)
-  //   arbeitet der Oberschenkelstrecker (Quadrizeps) stark.
-  // - Beim aktiven Beugen (direction > 0) verkürzt sich die hintere Beugemuskulatur.
+  // Muskel-Gegenspieler (Antagonisten), abhängig von der Alltagssituation:
+  // - 'koerpergewicht' (Stand, Treppe, Kniebeuge, Landung): Das Körpergewicht beugt das Knie.
+  //   Der Oberschenkelstrecker trägt dagegen – er bremst beim Beugen und zieht beim Strecken.
+  //   Die Beuger spannen mit an und stabilisieren.
+  // - 'frei' (Unterschenkel im Stand nach hinten anheben): Die Beuger heben und halten den Unterschenkel.
+  // Die Anspannung hängt nur vom Winkel ab, nicht von der Richtung. Beim Anhalten springt deshalb nichts.
   const quadStretch = norm; // 0 = kurz (gestreckt), 1 = gedehnt (tief gebeugt)
   const hamStretch = 1 - norm; // 1 = gedehnt (gestreckt), 0 = kurz (tief gebeugt)
-
-  let quadActivity;
-  let hamActivity;
-  if (direction < 0) {
-    // Strecken: Streckmuskel zieht aktiv, Beuger entspannt
-    quadActivity = 0.92;
-    hamActivity = 0.14;
-  } else if (direction > 0) {
-    // Beugen: Beugemuskulatur zieht aktiv, Strecker gibt kontrolliert nach
-    quadActivity = 0.28 + 0.18 * norm;
-    hamActivity = 0.88;
-  } else {
-    // Statische Position / Alltagsstellung: bei 0° kaum Muskelarbeit; bei Beugung (Treppe/Kniebeuge)
-    // bremst und trägt der Strecker gegen das Körpergewicht, Beuger stabilisieren mit.
-    quadActivity = angleDeg < 8 ? 0.18 : clamp(0.32 + 0.62 * Math.sin((rad * 0.82)), 0.18, 0.95);
-    hamActivity = angleDeg < 8 ? 0.16 : clamp(0.22 + 0.56 * norm, 0.16, 0.78);
-  }
+  const frei = situation === 'frei';
+  const quadActivity = frei ? 0.12 : clamp(0.18 + 0.77 * Math.sin(rad * 0.82), 0.18, 0.95);
+  const hamActivity = frei ? clamp(0.16 + 0.72 * Math.sin(rad), 0.16, 0.88) : 0.16 + 0.34 * norm;
 
   // Bandspannungen (0..1):
   // Seitenbänder sind in voller Streckung (0°) maximal gespannt und entspannen sich bei Beugung.
