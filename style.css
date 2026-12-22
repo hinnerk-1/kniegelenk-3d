@@ -1038,6 +1038,16 @@ dialog::backdrop {
     grid-row: 1 / span 2;
   }
 
+  /* Situation mit Kraft und Quellenangabe links, Fläche rechts */
+  #belastung .side > .field:nth-child(3) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  #belastung .pressure-box {
+    grid-column: 1 / -1;
+  }
+
   #bewegung .readouts {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 24px;
