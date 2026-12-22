@@ -124,7 +124,7 @@
           </div>
 
           <figcaption id="motion-caption">Funktionsmodell in Seitenansicht · Ziehe am Unterschenkel oder nutze den Regler</figcaption>
-          <div class="graphic-legend" aria-label="Farblegende Bewegungsmodell">
+          <div class="graphic-legend" data-dynamic-only aria-label="Farblegende Bewegungsmodell">
             <span class="key key-muscle">Aktiver Muskel</span>
             <span class="key key-tendon">Sehnenzug</span>
             <span class="key key-ligament">Bänder</span>
@@ -133,7 +133,7 @@
         </figure>
 
         <aside class="side controls" aria-label="Kniebewegung steuern">
-          <div class="field">
+          <div class="field" data-dynamic-only>
             <div class="field-head">
               <label for="flexion-range">Beugewinkel</label>
               <output id="flexion-value" class="numeric" for="flexion-range">0°</output>
@@ -150,12 +150,12 @@
 
           <div class="action-row">
             <button id="btn-play-motion" type="button" class="primary">Bewegung abspielen</button>
-            <button id="btn-show-bands" type="button" class="switch" aria-pressed="true">Bänder &amp; Kontakt</button>
+            <button id="btn-show-bands" type="button" data-dynamic-only class="switch" aria-pressed="true">Bänder &amp; Kontakt</button>
           </div>
 
           <p id="motion-note" class="context-note" aria-live="polite"></p>
 
-          <div class="readouts" aria-label="Beobachtungswerte im Gelenk">
+          <div class="readouts" data-dynamic-only aria-label="Beobachtungswerte im Gelenk">
             <div class="readout-block">
               <div class="readout-title">
                 <strong>Roll-Gleit-Spiel</strong>

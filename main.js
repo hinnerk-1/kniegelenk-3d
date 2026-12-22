@@ -104,7 +104,7 @@ function goToStation(id, { focus = true, scrollTop = true } = {}) {
   requestAnimationFrame(() => {
     if (id === 'anatomie') anatomyStage.refresh();
     if (id === 'bewegung') {
-      updateMotionUI();
+      if (motionMode === 'dynamic') updateMotionUI();
       sideSpecimenOverlay.refresh();
     }
     if (id === 'belastung') loadView.refresh();
@@ -232,6 +232,8 @@ function setMotionMode(mode) {
   motionMode = mode;
   $('motion-dynamic-wrap').hidden = mode !== 'dynamic';
   $('motion-specimen-wrap').hidden = mode !== 'specimen';
+  // Regler und Anzeigen gehören zum beweglichen Modell, nicht zum Standbild
+  for (const part of document.querySelectorAll('[data-dynamic-only]')) part.hidden = mode !== 'dynamic';
   for (const btn of document.querySelectorAll('[data-motion-mode]')) {
     btn.setAttribute('aria-pressed', String(btn.dataset.motionMode === mode));
   }
@@ -243,6 +245,8 @@ function setMotionMode(mode) {
     stopMotionPlayback();
     clearTimeout(directionResetTimer);
     $('motion-phase').textContent = 'Seitenpräparat · 0° Streckstellung';
+    $('motion-note').textContent = 'Das Präparat zeigt das gestreckte Knie. Wähle eine Alltagsstellung, um es im Funktionsmodell zu bewegen.';
+    for (const btn of $('motion-presets').children) btn.setAttribute('aria-pressed', 'false');
     requestAnimationFrame(() => sideSpecimenOverlay.refresh());
   } else {
     updateMotionUI();
