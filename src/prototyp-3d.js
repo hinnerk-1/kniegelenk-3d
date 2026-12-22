@@ -119,7 +119,9 @@ if (!renderer) {
   let clip = null;
   let curAngle = 0;
   let playing = false;
-  let playDir = 1;
+  let playPhase = 0; // 0..2π: Strecken → Beugen → Strecken, an den Enden sanft abgebremst
+  let stepTimer = 0;
+  let flexAnim = null;
   let selectedId = null;
   let camAnim = null;
 
@@ -136,6 +138,41 @@ if (!renderer) {
       action.time = (curAngle / 90) * clip.duration;
       mixer.update(0);
     }
+  }
+
+  function stopMotion() {
+    playing = false;
+    flexAnim = null;
+    clearTimeout(stepTimer);
+    playBtn.setAttribute('aria-pressed', 'false');
+    playBtn.textContent = '▶ Beugen & Strecken';
+  }
+
+  function startMotion() {
+    flexAnim = null;
+    playing = true;
+    playPhase = Math.acos(1 - curAngle / 45);
+    playBtn.setAttribute('aria-pressed', 'true');
+    playBtn.textContent = '⏸ Pause';
+    if (!reducedMotion) return;
+    // Bei reduzierter Bewegung in ruhigen Einzelschritten statt fließend
+    const stops = [0, 30, 60, 90, 60, 30];
+    let i = curAngle >= 90 ? 4 : stops.findIndex((a) => a > curAngle);
+    const next = () => {
+      setFlexion(stops[i % stops.length]);
+      i++;
+      stepTimer = setTimeout(next, 1200);
+    };
+    next();
+  }
+
+  function flexTo(target) {
+    stopMotion();
+    if (reducedMotion || Math.abs(target - curAngle) < 1) {
+      setFlexion(target);
+      return;
+    }
+    flexAnim = { from: curAngle, to: target, t: 0, dur: Math.max(0.35, Math.abs(target - curAngle) * 0.016) };
   }
 
   function applyVisibility(id, visible) {
@@ -319,24 +356,18 @@ if (!renderer) {
 
   // UI-Events
   sliderEl.addEventListener('input', () => {
-    playing = false;
-    playBtn.setAttribute('aria-pressed', 'false');
-    playBtn.textContent = '▶ Beugen & Strecken';
+    stopMotion();
     setFlexion(parseFloat(sliderEl.value));
   });
 
   playBtn.addEventListener('click', () => {
-    playing = !playing;
-    playBtn.setAttribute('aria-pressed', String(playing));
-    playBtn.textContent = playing ? '⏸ Pause' : '▶ Beugen & Strecken';
+    if (playing) stopMotion();
+    else startMotion();
   });
 
   document.querySelectorAll('[data-angle]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      playing = false;
-      playBtn.setAttribute('aria-pressed', 'false');
-      playBtn.textContent = '▶ Beugen & Strecken';
-      setFlexion(parseFloat(btn.dataset.angle));
+      flexTo(parseFloat(btn.dataset.angle));
     });
   });
 
@@ -362,9 +393,7 @@ if (!renderer) {
   });
 
   resetBtn.addEventListener('click', () => {
-    playing = false;
-    playBtn.setAttribute('aria-pressed', 'false');
-    playBtn.textContent = '▶ Beugen & Strecken';
+    stopMotion();
     setFlexion(0);
     applyLayerPreset('alle');
     selectStructure(null);
@@ -421,10 +450,13 @@ if (!renderer) {
     lastT = now;
 
     if (playing && !reducedMotion) {
-      curAngle += playDir * dt * 32;
-      if (curAngle >= 90) { curAngle = 90; playDir = -1; }
-      if (curAngle <= 0)  { curAngle = 0;  playDir = 1; }
-      setFlexion(curAngle);
+      playPhase = (playPhase + dt * 0.85) % (2 * Math.PI);
+      setFlexion(45 * (1 - Math.cos(playPhase)));
+    } else if (flexAnim) {
+      flexAnim.t = Math.min(1, flexAnim.t + dt / flexAnim.dur);
+      const eased = 0.5 - Math.cos(flexAnim.t * Math.PI) / 2;
+      setFlexion(flexAnim.from + (flexAnim.to - flexAnim.from) * eased);
+      if (flexAnim.t >= 1) flexAnim = null;
     }
 
     if (camAnim) {
