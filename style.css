@@ -919,7 +919,7 @@ dialog::backdrop {
   margin-top: 16px;
 }
 
-/* Tablet (<= 1000 px) */
+/* Tablet quer (<= 1000 px) */
 @media (max-width: 1000px) {
   .museum {
     grid-template-columns: minmax(0, 1fr) 264px;
@@ -932,6 +932,66 @@ dialog::backdrop {
 
   .anatomy-stage {
     height: clamp(320px, 54vh, 520px);
+  }
+}
+
+/* Tablet hoch (<= 920 px): Präparat über die volle Breite, Bedienung zweispaltig darunter */
+@media (max-width: 920px) {
+  .museum {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .side {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding: 12px 0 0;
+  }
+
+  .anatomy-stage {
+    height: clamp(320px, 44vh, 520px);
+  }
+
+  .motion-stage {
+    height: clamp(320px, 42vh, 500px);
+  }
+
+  .meniscus-stage {
+    height: clamp(270px, 34vh, 420px);
+  }
+}
+
+@media (min-width: 701px) and (max-width: 920px) {
+  .side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 24px;
+    align-items: start;
+  }
+
+  #anatomie .specimen-info {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .compare-strip,
+  #bewegung .context-note,
+  #bewegung .readouts,
+  #belastung .specimen-info {
+    grid-column: 1 / -1;
+  }
+
+  .compare-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #bewegung .side > .field + .field {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  #bewegung .readouts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
   }
 }
 
@@ -980,11 +1040,6 @@ dialog::backdrop {
     font-size: 0.92rem;
   }
 
-  .museum {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-
   .anatomy-stage {
     height: clamp(270px, 44vh, 380px);
   }
@@ -995,12 +1050,6 @@ dialog::backdrop {
 
   .meniscus-stage {
     height: clamp(230px, 36vh, 320px);
-  }
-
-  .side {
-    border-left: 0;
-    border-top: 1px solid var(--line);
-    padding: 12px 0 0;
   }
 
   .pin-layer button {

@@ -44,7 +44,7 @@ Die Gemini-Illustrationen liegen über `mix-blend-mode: multiply` und weiche Ran
 - **Abstandsraster:** ausschließlich `4, 8, 12, 16, 24, 32, 48 px`.
 - **App-Rahmen:** `max-width: 1550 px`, Außenabstand `16 px` bis `48 px` (inkl. `safe-area-inset`).
 - **Kopfzeile (`.top`):** links Sammlungstitel „Das Kniegelenk“ mit Petrolstrich; rechts kompakte Aktionsleiste (`Modellgrenzen`, `Lernweg`, `Zurücksetzen`, `‹ Zurück`, `Weiter: … ›`). Kein klassischer Website-Header.
-- **Bühne & Steuerung:** zweispaltig am Desktop/iPad quer (`minmax(0, 1fr) 280px` bzw. `260px` ab `1000 px`), ab `700 px` einspaltig (Exponat zuerst, Steuerung unmittelbar darunter).
+- **Bühne & Steuerung:** zweispaltig am Desktop/iPad quer (`minmax(0, 1fr) 280px` bzw. `260px` ab `1000 px`), ab `920 px` einspaltig (Exponat zuerst, Steuerung unmittelbar darunter, zwischen `701` und `920 px` in zwei Spalten).
 - **Lernweg:** aufrufbares Menü (`#lesson-nav`) plus lineare Weiter-/Zurück-Schritte im Kopf und am Seitenende.
 - **Stimmt das? & Übungen:** direkt an der jeweiligen Station unter dem Modell klappbar (`<details>`), kein separater Quizraum.
 
