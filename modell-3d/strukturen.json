@@ -15,18 +15,18 @@
       "massstab": "1 Einheit = 10 cm (Gesamthöhe ca. 2,55 Einheiten bzw. 25,5 cm Präparatausschnitt)"
     },
     "animation": {
-      "clip_name": "Kniebeugung_0_90",
-      "dauer_sekunden": 3.0,
+      "clip_name": "Kniebeugung_0_100",
+      "dauer_sekunden": 3.333,
       "fps": 30,
-      "frames": [0, 90],
-      "winkelbereich_grad": [0, 90],
-      "zuordnung_formel": "time = (winkelGrad / 90) * clip.duration",
+      "frames": [0, 100],
+      "winkelbereich_grad": [0, 100],
+      "zuordnung_formel": "time = (winkelGrad / 100) * clip.duration",
       "armature_node": "Armature_Knie",
       "joints": 115,
       "kanaele": 345
     },
     "statistik": {
-      "dateigroesse_mb": 5.88,
+      "dateigroesse_mb": 5.97,
       "objekte_anzahl": 22,
       "dreiecke_gesamt": 53240,
       "materialien_anzahl": 7,

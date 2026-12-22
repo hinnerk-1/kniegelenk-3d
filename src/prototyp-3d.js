@@ -135,7 +135,7 @@ if (!renderer) {
     sliderEl.value = String(curAngle);
     valueEl.textContent = `${Math.round(curAngle)}°`;
     if (action && clip) {
-      action.time = (curAngle / 90) * clip.duration;
+      action.time = (curAngle / 100) * clip.duration; // der Clip reicht bis 100°
       mixer.update(0);
     }
   }
@@ -336,7 +336,7 @@ if (!renderer) {
 
           if (gltf.animations.length) {
             mixer = new THREE.AnimationMixer(gltf.scene);
-            clip = THREE.AnimationClip.findByName(gltf.animations, 'Kniebeugung_0_90') || gltf.animations[0];
+            clip = gltf.animations[0];
             action = mixer.clipAction(clip);
             action.play();
             action.paused = true;

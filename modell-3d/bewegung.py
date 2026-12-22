@@ -1,4 +1,4 @@
-"""Berechnet die Beugung des 3D-Knies (0°–90°) aus der Form der Gelenkflächen.
+"""Berechnet die Beugung des 3D-Knies (0°–100°) aus der Form der Gelenkflächen.
 
 Aufruf (Ausgangsform ist die Blender-Datei aus Commit fd25933):
 
@@ -27,7 +27,8 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 ZIEL = sys.argv[sys.argv.index("--") + 1]
-WINKEL = list(range(0, 91, 3))  # Stützstellen in Grad, dazwischen wird interpoliert
+ENDE = 100  # so weit reicht der ausgegebene Clip
+WINKEL = list(range(0, ENDE + 9, 3))  # Stützstellen in Grad; etwas weiter, damit die Glättung am Ende ruhig ausläuft
 MM = 0.01
 
 # ---------------------------------------------------------------- Bewegung des Schienbeins
@@ -36,7 +37,7 @@ ROLLEN_ABKLINGEN = 35.0  # Rollen überwiegt am Anfang der Beugung, danach das G
 VERSATZ = 3.0 * MM  # Die Rollen sitzen in Streckung etwas weiter hinten im Plateau als im Ausgangsmodell
 RUECKLAUF = 5.0 * MM  # Rollenmitte wandert auf dem Plateau nach hinten
 INNENDREHUNG = 8.0  # Schienbein dreht beim Beugen nach innen (Schlussrotation rückwärts)
-NEIGUNG = (4.0, 9.0)  # seitliche Neigung bei 0° und 90°, gleicht die ungleich hohen Rollen aus
+NEIGUNG = (4.0, 9.0)  # seitliche Neigung bei 0° und 90° (danach gleichmäßig weiter), gleicht die ungleich hohen Rollen aus
 KNORPELSPALT_KNOCHEN = 3.6 * MM  # Abstand innen vom Rollenknorpel zum Schienbeinknochen
 KNORPEL_MAX = {1: 3.6 * MM, -1: 5.7 * MM}  # größte Dicke des Schienbeinknorpels innen / außen
 KONTAKT = 0.15 * MM  # sichtbarer Kontakt ohne Überschneidung
@@ -219,7 +220,7 @@ for name, weg in MENISKUSWEG.items():
 def huelle(x, y, versatz=None):
     """Tiefster Punkt der Oberschenkelrolle über (x, y) während der ganzen Beugung."""
     tief = None
-    for i in range(0, len(WINKEL), 2):
+    for i in range(0, sum(w <= ENDE + 2 for w in WINKEL), 2):
         L = TIB[i] if versatz is None else TIB[i] @ versatz[i]
         for tree in (FEMUR,):
             h = strahl(tree, L(np.array([x, y, -1.2])), L.R @ np.array([0, 0, 1.0]))
@@ -495,11 +496,12 @@ def rahmen(linie0, linie, R_a, R_b):
     return [rot_achse(t[k], twist * u[k]) @ D[k] for k in range(len(linie))]
 
 
-def seil(linie0, A, B, fest_a, fest_b, hindernisse, radien, steif=6.0, rampe=6, dicke=1.0, eben=False, bis=1.0):
+def seil(linie0, A, B, fest_a, fest_b, hindernisse, radien, steif=6.0, rampe=6, dicke=1.0, eben=False, bis=1.0, sanft=1):
     """Legt die Mittellinie je Winkel als gespanntes, biegesteifes Seil über die Hindernisse.
 
     eben: nur in der Beugeebene ausweichen, damit ein Muskel nicht seitlich abrutscht.
     bis: Anteil der Linie ab Ende A, der Hindernissen ausweicht.
+    sanft: Glättung über den Beugewinkel, in Stützstellen.
     """
     n = len(linie0)
     L = np.zeros((n, n))
@@ -561,7 +563,7 @@ def seil(linie0, A, B, fest_a, fest_b, hindernisse, radien, steif=6.0, rampe=6, 
             glatt[1:-1] = 0.25 * glatt[:-2] + 0.5 * glatt[1:-1] + 0.25 * glatt[2:]
             glatt[fest] = c[fest]
         wege.append(glatt)
-    return glaetten(np.array(wege), 1)
+    return glaetten(np.array(wege), sanft)
 
 
 def spannband(linie0, A, B, hindernisse, radien, richtung, dicke):
@@ -637,7 +639,8 @@ HKB_ANSATZ = [Lage(t=[0, -3.0 * MM, 1.0 * MM]) for _ in WINKEL]
 for name, kn, A in (("vorderes_kreuzband", "VKB", VKB_ANSATZ), ("hinteres_kreuzband", "HKB", HKB_ANSATZ)):
     l0 = gleichmaessig(mittellinie(name))
     h = Schlauch(name, l0)
-    w = seil(l0, A, TIB, 2, 2, ["Femur", "Tibia"], halbmesser(l0, [h]), steif=4, dicke=0.4)
+    # Das hintere läuft frei durch die Grube zwischen den Rollen; an deren Innenwand würde es sonst ab 95° hängen bleiben
+    w = seil(l0, A, TIB, 2, 2, ["Femur", "Tibia"] if kn == "VKB" else ["Tibia"], halbmesser(l0, [h]), steif=4, dicke=0.4)
     kette(kn, [h], l0, w, drehungen(A), drehungen(TIB), knochen=6)
 
 # --- Seitenbänder: straff in Streckung, beim Beugen leicht gebogen
@@ -646,7 +649,7 @@ for name, kn, men, aussen in (("inneres_seitenband", "Innenband", "Innenmeniskus
     h = Schlauch(name, l0)
     ab = np.array([1.5 * MM if aussen > 0 else 0.0, 0, 0])  # das Innenband liegt außen auf dem Knochen auf
     w = spannband(l0, FEM, TIB, ["Femur", "Tibia", men], halbmesser(l0, [h]), [aussen, 0, 0], dicke=0.6) + ab
-    w = bauch(w, bogen(w[0])[-1], 0.08, [aussen, 0, 0])
+    w = bauch(w, bogen(w[0])[-1], 0.08 if aussen > 0 else 0.15, [aussen, 0, 0])  # das Außenband wird lockerer
     kette(kn, [h], l0, w, drehungen(FEM), drehungen(TIB), knochen=8)
 
 # --- Kniescheibenband: feste Länge, gerade von der Kniescheibe zum Schienbeinhöcker
@@ -660,7 +663,7 @@ PB_WEG = w
 for teil, kn in zip(teile("wadenmuskel"), ("Wade_aussen", "Wade_innen")):
     l0 = gleichmaessig(mittellinie("wadenmuskel", teil))
     h = Schlauch("wadenmuskel", l0, teil)
-    w = seil(l0, FEM, TIB, 1, 6, ["Femur", "Tibia"], halbmesser(l0, [h]), steif=60, rampe=10, dicke=0.7, eben=True)
+    w = seil(l0, FEM, TIB, 1, 6, ["Femur", "Tibia"], halbmesser(l0, [h]), steif=60, rampe=10, dicke=0.7, eben=True, sanft=2)
     L = np.array([bogen(c)[-1] for c in w])
     quer = np.sqrt(L[0] / L)[:, None] * np.ones((1, N))
     kette(kn, [h], l0, w, drehungen(FEM), drehungen(TIB), quer, knochen=11)
@@ -905,7 +908,7 @@ for b, lagen in POSE.items():
             pb.keyframe_insert(pfad, frame=th)
 bpy.ops.object.mode_set(mode="OBJECT")
 akt = arm_alt.animation_data.action
-akt.name = "Kniebeugung_0_90"
+akt.name = f"Kniebeugung_0_{ENDE}"
 for schicht in akt.layers:
     for streifen in schicht.strips:
         for beutel in streifen.channelbags:
@@ -940,7 +943,7 @@ for n, o in OBJ.items():
 bpy.context.view_layer.update()
 
 # Gegenprobe: Blender muss dieselbe Verformung zeigen wie die Rechnung
-for i in (0, 10, 20, 30):
+for i in (0, 10, 20, 30, 33):
     bpy.context.scene.frame_set(WINKEL[i])
     dg = bpy.context.evaluated_depsgraph_get()
     schlimm = 0
@@ -956,13 +959,27 @@ for i in (0, 10, 20, 30):
     print(f"GEGENPROBE {WINKEL[i]} Grad: groesste Abweichung {schlimm/MM:.3f} mm")
 bpy.context.scene.frame_set(0)
 
+# Die offenen Muskelenden lagen mit allen Ecken auf einem Texturpunkt im dunklen Schattenstreifen und wirkten schwarz.
+# Sie bekommen eine saubere rote Stelle der Muskeltextur; die blassen Enden an den Sehnen bleiben.
+for n in ("streckmuskulatur", "beugemuskulatur", "wadenmuskel"):
+    me = OBJ[n].data
+    uv = me.uv_layers[0].data
+    for p in me.polygons:
+        ecken = np.array([uv[l].uv for l in p.loop_indices])
+        if np.ptp(ecken, axis=0).max() > 1e-5 or ecken[0][1] < 0.5:
+            continue
+        for l in p.loop_indices:
+            co = me.vertices[me.loops[l].vertex_index].co
+            uv[l].uv = (0.79 + 0.03 * math.sin(co.x * 8), 0.75 + 0.1 * math.sin(co.y * 8))
+
+bpy.context.scene.frame_start, bpy.context.scene.frame_end = 0, ENDE
 bpy.ops.wm.save_as_mainfile(filepath=ZIEL + "/knie.blend", compress=True, copy=True)
 for o in bpy.data.objects:
     o.select_set(o in OBJ.values() or o == arm_alt)
 bpy.ops.export_scene.gltf(
     filepath=ZIEL + "/knie.glb", export_format="GLB", use_selection=True, export_yup=True,
     export_animations=True, export_animation_mode="ACTIVE_ACTIONS",
-    export_nla_strips_merged_animation_name="Kniebeugung_0_90", export_frame_step=3, export_force_sampling=True,
+    export_nla_strips_merged_animation_name=f"Kniebeugung_0_{ENDE}", export_frame_range=True, export_frame_step=2, export_force_sampling=True,
     export_optimize_animation_size=True, export_skins=True, export_morph=False, export_def_bones=False,
     export_image_format="AUTO", export_apply=False, export_extras=False, export_cameras=False, export_lights=False,
 )

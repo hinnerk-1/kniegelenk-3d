@@ -1,10 +1,12 @@
 // Prüft die Beugung im ausgelieferten 3D-Modell: Kontakt der Gelenkflächen, Längen der Bänder, ruhiger Verlauf.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { MAX_FLEXION_DEG } from '../src/biomechanics.mjs';
 
 const datei = process.argv[2] ?? new URL('../assets-3d/knie.glb', import.meta.url);
 const strukturen = JSON.parse(readFileSync(new URL('../assets-3d/strukturen.json', import.meta.url), 'utf8'));
 const MM = 100; // 1 Einheit im Modell = 10 cm
+const MAX_WINKEL = MAX_FLEXION_DEG;
 
 let passed = 0;
 function check(name, fn) {
@@ -61,13 +63,16 @@ const eltern = new Map();
 gltf.nodes.forEach((n, i) => (n.children ?? []).forEach((c) => eltern.set(c, i)));
 
 function lagen(winkel) {
-  const t = (winkel / 90) * dauer;
+  const t = (winkel / MAX_WINKEL) * dauer;
   const lokal = gltf.nodes.map((n) => ({ translation: n.translation, rotation: n.rotation, scale: n.scale }));
   for (const { knoten, pfad, zeiten, werte } of kanaele) {
     let i = zeiten.findIndex((z) => z >= t - 1e-6);
     if (i < 0) i = zeiten.length - 1;
     const f = i === 0 ? 1 : Math.min(1, (t - zeiten[i - 1]) / (zeiten[i] - zeiten[i - 1]));
-    let w = i === 0 ? werte[0] : werte[i].map((v, k) => werte[i - 1][k] * (1 - f) + v * f);
+    const vor = werte[Math.max(0, i - 1)];
+    // q und -q sind dieselbe Drehung: auf dem kürzeren Weg mischen, wie es glTF vorschreibt
+    const s = pfad === 'rotation' && vor.reduce((q, v, k) => q + v * werte[i][k], 0) < 0 ? -1 : 1;
+    let w = i === 0 ? werte[0] : werte[i].map((v, k) => vor[k] * (1 - f) + s * v * f);
     if (pfad === 'rotation') w = w.map((v) => v / Math.hypot(...w));
     lokal[knoten][pfad] = w;
   }
@@ -163,15 +168,15 @@ function bandlaenge(name, punkte) {
   return mitten.slice(1).reduce((s, p, i) => s + laenge(minus(p, mitten[i])), 0) * MM;
 }
 
-const WINKEL = [0, 15, 30, 45, 60, 75, 90];
+const WINKEL = [0, 15, 30, 45, 60, 75, 90, 100];
 const stand = new Map(WINKEL.map((w) => [w, lagen(w)]));
 const bericht = process.argv.includes('--bericht');
 
-check('Alle 22 Strukturen sind einzeln vorhanden, ein Clip von 3 Sekunden', () => {
+check('Alle 22 Strukturen sind einzeln vorhanden, ein Clip von 0° bis 100°', () => {
   assert.deepEqual([...netze.keys()].sort(), strukturen.strukturen.map((s) => s.id).sort());
   assert.equal(gltf.animations.length, 1);
-  assert.equal(clip.name, 'Kniebeugung_0_90');
-  assert.ok(Math.abs(dauer - 3) < 0.01);
+  assert.equal(clip.name, `Kniebeugung_0_${MAX_WINKEL}`);
+  assert.ok(Math.abs(dauer - MAX_WINKEL / 30) < 0.01);
 });
 
 for (const [unten, oben, seite, hoechstens] of [
@@ -182,7 +187,7 @@ for (const [unten, oben, seite, hoechstens] of [
   ['gelenkknorpel_kniescheibe', 'gelenkknorpel_oberschenkel', 0, 1],
 ]) {
   const ort = { 1: ' innen', '-1': ' außen', 0: '' }[seite];
-  check(`${unten}${ort} liegt von 0° bis 90° am Oberschenkelknorpel an`, () => {
+  check(`${unten}${ort} liegt von 0° bis 100° am Oberschenkelknorpel an`, () => {
     for (const w of WINKEL) {
       const eigene = form(unten, stand.get(w)).filter((_, i) => seite === 0 || Math.sign(form0(unten)[i][0]) === seite);
       const { spalt, tiefe } = kontakt(eigene, form(oben, stand.get(w)), netze.get(oben).index);
@@ -212,11 +217,11 @@ for (const [name, erlaubt] of [
 }
 
 check('Kein Punkt springt: Die Bewegung verläuft ohne Rucke', () => {
-  const schritte = Array.from({ length: 31 }, (_, i) => lagen(i * 3));
+  const schritte = Array.from({ length: 34 }, (_, i) => lagen(i * 3));
   let groesster = [0];
   for (const name of netze.keys()) {
     const f = schritte.map((w) => form(name, w));
-    for (let i = 1; i < 30; i++) {
+    for (let i = 1; i < 33; i++) {
       for (let v = 0; v < f[0].length; v += 5) {
         const ruck = Math.hypot(...[0, 1, 2].map((k) => f[i - 1][v][k] - 2 * f[i][v][k] + f[i + 1][v][k])) * MM;
         if (ruck > groesster[0]) groesster = [ruck, name, i * 3];

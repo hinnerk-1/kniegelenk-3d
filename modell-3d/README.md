@@ -1,4 +1,4 @@
-# 3D-Modell: Menschliches Kniegelenk (Rechtes Knie, 0°–90°)
+# 3D-Modell: Menschliches Kniegelenk (Rechtes Knie, 0°–100°)
 
 Dieses Paket enthält das vollständig bearbeitbare Blender-Projekt, das optimierte animierte glTF/GLB-Modell für Three.js sowie die Struktur- und Lizenzdokumentation zur direkten Integration in die naturwissenschaftliche Lernmodellsammlung (Sekundarstufe I, Stilreferenz: `modellauge-3d` & `DESIGN.md`).
 
@@ -7,7 +7,7 @@ Dieses Paket enthält das vollständig bearbeitbare Blender-Projekt, das optimie
 | Datei | Beschreibung |
 |---|---|
 | `knie.blend` | Vollständiges, in Kollektionen (`00_Rig_Steuerung` bis `99_Studio_Vorschau`) organisiertes Blender-Projekt inkl. gepackter Texturen, prozeduraler Shader-Bibliothek (`PROC_Anatomie_*`) und Studio-Vorschausetup |
-| `knie.glb` | Mobiloptimiertes glTF-2.0-Modell (**5,88 MB**, **53.240 Dreiecke**, **22 separat adressierbare Meshes**, **1 synchronisierter Animations-Clip**, keine externen Erweiterungen/Draco nötig) |
+| `knie.glb` | Mobiloptimiertes glTF-2.0-Modell (**5,97 MB**, **53.240 Dreiecke**, **22 separat adressierbare Meshes**, **1 synchronisierter Animations-Clip**, keine externen Erweiterungen/Draco nötig) |
 | `knie-vorschau.png` | Gerenderte Vergleichsansicht (1800 × 1200 px, Cycles) in Dreiviertelperspektive auf dem warmen Papiergrund (`#F6EEE5`) |
 | `strukturen.json` | Maschinell lesbare Zuordnung aller 22 Objekt-IDs, deutschen und lateinischen Bezeichnungen, Gruppen, Materialien und Bewegungsverhalten |
 | `README.md` | Diese technische Übergabedokumentation |
@@ -33,9 +33,9 @@ Dieses Paket enthält das vollständig bearbeitbare Blender-Projekt, das optimie
 
 Alle Bewegungszustände — Roll-Gleit-Kinematik von Schien- und Wadenbein, asymmetrisches Rückwärtsgleiten der Menisken, Patellabahn mit konstanter Länge des Patellabands, Sehnenumlenkung, Muskelverkürzung/-dehnung sowie stellungsabhängige Bandspannung — sind in **einem einzigen synchronisierten AnimationClip** zusammengefasst:
 
-- **Clip-Name:** `Kniebeugung_0_90` (`gltf.animations[0]`)
-- **Dauer:** `3.000 s` (Frames `0` bis `90` bei `30 fps`, linear `1 Frame = 1°`)
-- **Winkelbereich:** `0°` (vollständige Streckung) bis `90°` (Beugung)
+- **Clip-Name:** `Kniebeugung_0_100` (`gltf.animations[0]`)
+- **Dauer:** `3.333 s` (Frames `0` bis `100` bei `30 fps`, linear `1 Frame = 1°`)
+- **Winkelbereich:** `0°` (vollständige Streckung) bis `100°` (Beugung)
 - **Enthaltene Kanäle:** 345 synchronisierte Kanäle für 115 Armature-Joints; Bänder, Sehnen und Muskeln laufen über Knochenketten, Morph Targets gibt es keine
 
 ### Bewegung neu berechnen
@@ -48,7 +48,7 @@ blender --background /tmp/knie-ausgang.blend --python modell-3d/bewegung.py -- <
 node tests/modell-3d.test.mjs <Zielordner>/knie.glb --bericht
 ```
 
-Danach `knie.glb` nach `modell-3d/` und `assets-3d/` sowie `knie.blend` nach `modell-3d/` kopieren. Der Test misst Knorpel- und Meniskuskontakt, Band- und Sehnenlängen und den ruhigen Verlauf von 0° bis 90°.
+Danach `knie.glb` nach `modell-3d/` und `assets-3d/` sowie `knie.blend` nach `modell-3d/` kopieren. Der Test misst Knorpel- und Meniskuskontakt, Band- und Sehnenlängen und den ruhigen Verlauf von 0° bis 100°.
 
 - Das Schienbein liegt über den ganzen Weg an den Oberschenkelrollen an (Knorpelspalt höchstens 1 mm).
 - Die Kniescheibe gleitet in der Gleitrinne, das Patellaband behält seine Länge.
@@ -66,17 +66,17 @@ loader.load('./modell-3d/knie.glb', (gltf) => {
   const kneeRoot = gltf.scene;
   scene.add(kneeRoot);
 
-  // Einzelner AnimationMixer für den kombinierten 0°-90°-Clip
+  // Einzelner AnimationMixer für den kombinierten 0°-100°-Clip
   const mixer = new THREE.AnimationMixer(kneeRoot);
-  const clip = THREE.AnimationClip.findByName(gltf.animations, 'Kniebeugung_0_90') || gltf.animations[0];
+  const clip = THREE.AnimationClip.findByName(gltf.animations, 'Kniebeugung_0_100') || gltf.animations[0];
   const action = mixer.clipAction(clip);
   action.play();
   action.paused = true;
 
-  // Direktes Ansteuern eines beliebigen Beugewinkels (0..90 Grad)
+  // Direktes Ansteuern eines beliebigen Beugewinkels (0..100 Grad)
   function setFlexionAngle(angleDeg) {
-    const clamped = Math.max(0, Math.min(90, angleDeg));
-    const t = (clamped / 90) * clip.duration;
+    const clamped = Math.max(0, Math.min(100, angleDeg));
+    const t = (clamped / 100) * clip.duration;
     action.time = t;
     mixer.update(0); // Aktualisiert sofort Bones und SkinnedMeshes
   }
@@ -175,7 +175,7 @@ scene.add(rim);
 
 | Kennzahl | Zielwert | Erreichter Wert (`knie.glb`) |
 |---|---|---|
-| Dateigröße GLB | 3–8 MB | **5,88 MB** |
+| Dateigröße GLB | 3–8 MB | **5,97 MB** |
 | Dreiecke gesamt | mobiloptimiert | **53.240** |
 | Draw Calls (Meshes) | niedrig | **22** (10 rigid, 12 skinned) |
 | Texturen | 1024 / 2048 px | **18** (Knochen-Albedo 2048 px; übrige 1024 / 512 px; gesamt 4,13 MB) |
@@ -186,7 +186,7 @@ scene.add(rim);
 
 ## Modellgrenzen & didaktische Vereinfachungen
 
-1. **Bewegungsbereich 0°–90°:** Das 3D-Modell bildet den zentralen didaktischen Beuge- und Streckbereich (`0°` Stand bis `90°` Sitz-/Treppenwinkel) mit kombinierter Roll-Gleit-Bewegung und leichter terminaler Schlussrotation ab. Tiefe Hockbeugung (> 90°) und aktive Rotationsbewegungen im gebeugten Zustand sind bewusst nicht als separate Freiheitsgrade umgesetzt.
+1. **Bewegungsbereich 0°–100°:** Das 3D-Modell bildet den zentralen didaktischen Beuge- und Streckbereich (`0°` Stand bis `100°` Kniebeuge) mit kombinierter Roll-Gleit-Bewegung und leichter terminaler Schlussrotation ab. Tiefe Hockbeugung (> 90°) und aktive Rotationsbewegungen im gebeugten Zustand sind bewusst nicht als separate Freiheitsgrade umgesetzt.
 2. **Qualitative Bandspannung & Muskelform:** Die Entspannung der Seitenbänder in Beugung, das Spannen des hinteren Kreuzbands und die Verkürzung/Verdickung bzw. Dehnung der Muskulatur veranschaulichen biologische Prinzipien (Gegenspielerprinzip, passive Bandführung) qualitativ und ersetzen keine patientenspezifische Finite-Elemente- oder Mehrkörper-Biomechaniksimulation.
 3. **Präparatausschnitt:** Für die klare Erkennbarkeit der Binnenstrukturen (Knorpel, Menisken, Kreuzbänder) wurden Gelenkkapsel, Schleimbeutel (Bursae), Blutgefäße, Nerven und Haut bewusst weggelassen; Knochen- und Muskelenden sind sauber als Lehrpräparat angeschnitten.
 4. **Hände/Seite:** Dargestellt ist durchgängig ein **rechtes** Kniegelenk. Eine seitliche Standardansicht von außen (`-X`) zeigt die Kniescheibe rechts und das Wadenbein links; soll in der Web-App exakt die Blickrichtung von `assets/knie-seite.jpg` (Kniescheibe links) genutzt werden, entspricht dies der medialen Seitenansicht (`+X`) oder einer gespiegelten Referenzdarstellung.
