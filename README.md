@@ -22,7 +22,6 @@ Zusätzlich stehen an jeder Station interaktive **„Stimmt das?“-Karten** (mi
 - `src/anatomy-view.js`, `src/motion-view.js`, `src/load-view.js` – Darstellung und Interaktion der drei Stationen
 - `src/knee3d-view.js` – drehbares 3D-Knie für Station 1 und 2; wird samt `vendor/three-0.160.0/` (MIT) und `assets-3d/` erst beim Umschalten auf „3D-Modell“ geladen
 - `modell-3d/` – Quelle und Berechnung des 3D-Modells (Blender), Lizenznachweis
-- `prototyp-3d.html` samt `prototyp-3d.css` und `src/prototyp-3d.js` – früherer eigenständiger 3D-Prototyp, in die Stationen 1 und 2 übernommen
 - `assets/` – die drei zugeordneten Präparat-Illustrationen (`knie-haupt.jpg`, `knie-seite.jpg`, `knie-meniskus.jpg`)
 - `tests/biomechanics.test.mjs` – automatisierte Prüfungen der kinematischen und physikalischen Berechnungen
 - `tests/modell-3d.test.mjs` – misst am 3D-Modell Gelenkkontakt, Band- und Sehnenlängen und den ruhigen Verlauf der Beugung
