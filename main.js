@@ -294,14 +294,11 @@ function updateMotionUI() {
     $('motion-phase').textContent = k.phaseLabel;
   }
 
-  const rollPct = Math.round(k.rollFraction * 100);
-  const glidePct = 100 - rollPct;
-  $('roll-glide-text').textContent = `${rollPct} % Rollen · ${glidePct} % Gleiten`;
-  $('roll-bar').style.width = `${rollPct}%`;
+  $('roll-glide-text').textContent = k.rollGlideLabel;
   $('roll-glide-hint').textContent =
-    flexionAngle <= 28
+    flexionAngle <= 32
       ? 'Zu Beginn der Beugung überwiegt das Rollen: Die Kontaktstelle wandert auf dem Schienbein nach hinten.'
-      : `Die Rolle gleitet zunehmend auf der Stelle (+${fmtDec(k.contactShiftMm)} mm nach hinten) – sonst würde sie vom Plateau abrollen.`;
+      : 'Die Rolle gleitet zunehmend auf der Stelle. Sonst würde sie hinten vom Schienbein abrollen.';
 
   $('quad-meter').style.width = `${Math.round(k.quadActivity * 100)}%`;
   $('muscle-situation').textContent = motionSituation === 'frei' ? 'Bein frei' : 'unter Körpergewicht';

@@ -629,21 +629,6 @@ figcaption {
   font-size: 0.84rem;
 }
 
-.split-meter {
-  height: 10px;
-  border-radius: 8px;
-  background: #d7e4e2;
-  border: 1px solid var(--line);
-  overflow: hidden;
-}
-
-.split-meter span {
-  display: block;
-  height: 100%;
-  background: var(--ochre);
-  transition: width 0.14s ease;
-}
-
 .mini-bars {
   display: grid;
   gap: 8px;

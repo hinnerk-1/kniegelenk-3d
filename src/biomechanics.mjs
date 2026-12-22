@@ -64,7 +64,6 @@ export function kneeKinematics(rawAngleDeg, situation = 'koerpergewicht') {
   // danach dominiert zunehmend das Gleiten, damit der Oberschenkel auf dem Schienbeinplateau bleibt.
   const contactShiftPx = maxContactShiftPx * (1 - Math.exp(-rad / rollDecayRad));
   const pureRollShiftPx = R * rad; // Würde bei 130° über 100 px wandern und vom Plateau abrollen
-  const contactShiftMm = (contactShiftPx / maxContactShiftPx) * 14; // ca. 0..14 mm Rückverlagerung
 
   // Momentaner Rollanteil (Verhältnis aus tatsächlicher Kontaktpunkt-Wanderung zu reinem Rollen)
   const rawRollRatio = (maxContactShiftPx / (R * rollDecayRad)) * Math.exp(-rad / rollDecayRad);
@@ -150,14 +149,15 @@ export function kneeKinematics(rawAngleDeg, situation = 'koerpergewicht') {
   // Meniskus gleitet beim Beugen mit dem Kontaktpunkt etwas nach hinten
   const meniscusShiftLocal = contactShiftPx * 0.62;
 
-  const phaseLabel =
+  // Rollen und Gleiten nur qualitativ benennen: Die Anteile stammen aus dem Schema, nicht aus Messungen.
+  const [phaseLabel, rollGlideLabel] =
     angleDeg <= 8
-      ? 'Voll gestreckt (Standphase)'
+      ? ['Gestrecktes Knie', 'Ausgangsstellung']
       : angleDeg <= 32
-        ? 'Anfangsbeugung · Rollen überwiegt'
+        ? ['Leicht gebeugt', 'vor allem Rollen']
         : angleDeg <= 80
-          ? 'Mittlere Beugung · Rollen und Gleiten'
-          : 'Tiefe Beugung · Gleiten überwiegt';
+          ? ['Mittlere Beugung', 'Rollen und Gleiten']
+          : ['Tiefe Beugung', 'vor allem Gleiten'];
 
   const rotationNote =
     angleDeg < 15
@@ -169,7 +169,6 @@ export function kneeKinematics(rawAngleDeg, situation = 'koerpergewicht') {
     rad,
     norm,
     contactShiftPx,
-    contactShiftMm,
     pureRollShiftPx,
     rollFraction,
     glideFraction,
@@ -194,6 +193,7 @@ export function kneeKinematics(rawAngleDeg, situation = 'koerpergewicht') {
     patellaPressureRel,
     meniscusShiftLocal,
     phaseLabel,
+    rollGlideLabel,
     rotationNote,
   };
 }
