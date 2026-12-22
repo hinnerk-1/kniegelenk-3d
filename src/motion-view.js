@@ -1,5 +1,6 @@
 // Dynamische sagittale Funktionsdarstellung (Station 2: Bewegung verstehen)
-// in derselben warmen Material- und Farbsprache wie das Seitenpräparat (assets/knie-seite.jpg).
+// Umrisse und Farben sind am Seitenpräparat (assets/knie-seite.jpg) abgenommen: 1 Bildpunkt = 0,25 Einheiten.
+// Muskeln und Sehnen sind durchgehende Faserbündel, die am Knochen entspringen und ansetzen.
 
 import { MAX_FLEXION_DEG, SAGITTAL, kneeKinematics, tibiaLocalToWorld } from './biomechanics.mjs';
 
@@ -12,10 +13,160 @@ function el(tag, attrs = {}) {
 }
 
 function mixColor(hexA, hexB, t) {
-  const a = [parseInt(hexA.slice(1, 3), 16), parseInt(hexA.slice(3, 5), 16), parseInt(hexA.slice(5, 7), 16)];
-  const b = [parseInt(hexB.slice(1, 3), 16), parseInt(hexB.slice(3, 5), 16), parseInt(hexB.slice(5, 7), 16)];
-  const c = a.map((v, i) => Math.round(v + (b[i] - v) * t));
+  const channel = (hex, i) => parseInt(hex.slice(i, i + 2), 16);
+  const c = [1, 3, 5].map((i) => Math.round(channel(hexA, i) + (channel(hexB, i) - channel(hexA, i)) * t));
   return `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
+}
+
+const pathOf = (points) => points.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+
+// Glatte Kurve durch alle Stützpunkte (Catmull-Rom), gleichmäßig abgetastet
+function sampleCurve(points, count) {
+  const at = (i) => points[Math.max(0, Math.min(points.length - 1, i))];
+  const samples = [];
+  for (let n = 0; n <= count; n++) {
+    const f = (n / count) * (points.length - 1);
+    const i = Math.min(points.length - 2, Math.floor(f));
+    const t = f - i;
+    const [p0, p1, p2, p3] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    samples.push([0, 1].map((k) => 0.5 * (2 * p1[k] + (p2[k] - p0[k]) * t
+      + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t * t
+      + (3 * p1[k] - p0[k] - 3 * p2[k] + p3[k]) * t * t * t)));
+  }
+  return samples;
+}
+
+function widthAt(keys, t) {
+  for (let i = 1; i < keys.length; i++) {
+    if (t > keys[i][0]) continue;
+    const f = (t - keys[i - 1][0]) / (keys[i][0] - keys[i - 1][0]);
+    return keys[i - 1][1] + (keys[i][1] - keys[i - 1][1]) * f * f * (3 - 2 * f);
+  }
+  return keys.at(-1)[1];
+}
+
+const TENDON_COLOR = '#e9e0d8';
+const SAMPLES = 26;
+
+/**
+ * Faserbündel aus Muskel und Sehne. Der Farbverlauf in Längsrichtung geht vom Muskel in die Sehne über,
+ * Licht und Schatten quer dazu machen den Strang rund.
+ */
+function createBundle(parent, defs, id, { fibers = 9, muscle = true, seam = false, edge = '#8b5a4c' } = {}) {
+  const gradient = el('linearGradient', { id, gradientUnits: 'userSpaceOnUse' });
+  const stops = Array.from({ length: 4 }, () => gradient.appendChild(el('stop')));
+  defs.append(gradient);
+  const group = el('g');
+  const body = el('path', { fill: `url(#${id})`, stroke: edge, 'stroke-width': 1.2, 'stroke-linejoin': 'round' });
+  group.append(body);
+  const shades = [
+    [-1, -0.7, '#5b2418', 0.16], [-0.5, -0.05, '#fff4ea', 0.2], [0.45, 1, '#5b2418', 0.12], [0.74, 1, '#5b2418', 0.18],
+  ].map(([from, to, fill, opacity]) => {
+    const node = el('path', { fill, 'fill-opacity': opacity });
+    group.append(node);
+    return { from, to, node };
+  });
+  const lines = Array.from({ length: fibers }, (_, i) => {
+    const node = el('path', {
+      fill: 'none',
+      stroke: i % 2 ? '#fff1e6' : '#7a3425',
+      'stroke-opacity': i % 2 ? 0.34 : 0.26,
+      'stroke-width': 0.9,
+    });
+    group.append(node);
+    return { u: -0.86 + (1.72 * (i + 0.5)) / fibers, node };
+  });
+  const seamLine = seam ? el('path', { fill: 'none', stroke: '#6f2a1d', 'stroke-opacity': 0.6, 'stroke-width': 1.6, 'stroke-linecap': 'round' }) : null;
+  const cut = muscle ? el('ellipse', { ry: 5, stroke: edge, 'stroke-width': 1.1 }) : null;
+  if (seamLine) group.append(seamLine);
+  if (cut) group.append(cut);
+  parent.append(group);
+
+  return {
+    update(points, widths, { muscleEnd = 0, activity = 0 } = {}) {
+      const line = sampleCurve(points, SAMPLES);
+      const normals = line.map((_, i) => {
+        const a = line[Math.max(0, i - 1)];
+        const b = line[Math.min(SAMPLES, i + 1)];
+        const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+        return [(b[1] - a[1]) / len, -(b[0] - a[0]) / len];
+      });
+      const at = (u, i) => {
+        const w = u * widthAt(widths, i / SAMPLES);
+        return [line[i][0] - normals[i][0] * w, line[i][1] - normals[i][1] * w];
+      };
+      const side = (u, from = 0, to = SAMPLES) => {
+        const pts = [];
+        for (let i = from; i <= to; i++) pts.push(at(u, i));
+        return pts;
+      };
+      const band = (a, b) => `${pathOf([...side(a), ...side(b).reverse()])} Z`;
+
+      body.setAttribute('d', band(-1, 1));
+      for (const s of shades) s.node.setAttribute('d', band(s.from, s.to));
+      for (const f of lines) f.node.setAttribute('d', pathOf(side(f.u, 1, SAMPLES - 1)));
+      if (seamLine) seamLine.setAttribute('d', pathOf(side(0.12, 0, Math.round(SAMPLES * muscleEnd * 0.86))));
+
+      const [start, end] = [line[0], line[SAMPLES]];
+      gradient.setAttribute('x1', start[0].toFixed(1));
+      gradient.setAttribute('y1', start[1].toFixed(1));
+      gradient.setAttribute('x2', end[0].toFixed(1));
+      gradient.setAttribute('y2', end[1].toFixed(1));
+      const flesh = mixColor('#dc8c7b', '#b23a2b', activity);
+      const colors = muscle ? [flesh, flesh, TENDON_COLOR, '#ddd2c8'] : ['#ddd2c8', TENDON_COLOR, TENDON_COLOR, '#d8ccc1'];
+      const offsets = muscle ? [0, Math.max(0, muscleEnd - 0.12), Math.min(1, muscleEnd + 0.1), 1] : [0, 0.2, 0.8, 1];
+      stops.forEach((stop, i) => {
+        stop.setAttribute('offset', offsets[i].toFixed(2));
+        stop.setAttribute('stop-color', colors[i]);
+      });
+      if (cut) {
+        cut.setAttribute('cx', start[0].toFixed(1));
+        cut.setAttribute('cy', start[1].toFixed(1));
+        cut.setAttribute('rx', widths[0][1].toFixed(1));
+        cut.setAttribute('fill', mixColor('#e6a596', '#c65a49', activity));
+        cut.setAttribute('transform', `rotate(${((Math.atan2(normals[0][1], normals[0][0]) * 180) / Math.PI).toFixed(1)} ${start[0].toFixed(1)} ${start[1].toFixed(1)})`);
+      }
+    },
+  };
+}
+
+// Fester Pseudozufall, damit die Knochenporen bei jedem Laden gleich sitzen
+function seeded(seed) {
+  let s = seed;
+  return () => {
+    s = (s * 16807) % 2147483647;
+    return s / 2147483647;
+  };
+}
+
+/** Knochen mit gerundetem Schatten, Längsmaserung am Schaft und Poren am Gelenkende. */
+function createBone(parent, defs, id, { d, gradient, grain = [], pores = [], cut }) {
+  const clip = el('clipPath', { id: `${id}-clip` });
+  clip.append(el('path', { d }));
+  defs.append(clip);
+  const group = el('g');
+  group.append(el('path', { d, fill: `url(#${gradient})` }));
+  const inner = el('g', { 'clip-path': `url(#${id}-clip)`, fill: 'none' });
+  for (const [width, opacity] of [[22, 0.1], [12, 0.13], [5, 0.2]]) {
+    inner.append(el('path', { d, stroke: '#7d5c2e', 'stroke-width': width, 'stroke-opacity': opacity }));
+  }
+  for (const line of grain) {
+    inner.append(el('path', { d: line, stroke: '#94713d', 'stroke-width': 1, 'stroke-opacity': 0.3 }));
+  }
+  for (const { box, count, seed } of pores) {
+    const random = seeded(seed);
+    for (let i = 0; i < count; i++) {
+      const cx = box[0] + random() * box[2];
+      const cy = box[1] + random() * box[3];
+      const r = 0.9 + random() * 1.1;
+      inner.append(el('ellipse', { cx: cx.toFixed(1), cy: (cy + 0.7).toFixed(1), rx: (r * 1.35).toFixed(1), ry: r.toFixed(1), fill: '#fff6df', 'fill-opacity': 0.6 }));
+      inner.append(el('ellipse', { cx: cx.toFixed(1), cy: cy.toFixed(1), rx: (r * 1.25).toFixed(1), ry: (r * 0.9).toFixed(1), fill: '#8f6a34', 'fill-opacity': 0.62 }));
+    }
+  }
+  group.append(inner, el('path', { d, fill: 'none', stroke: '#866537', 'stroke-width': 1.4, 'stroke-linejoin': 'round' }));
+  if (cut) group.append(el('ellipse', { ...cut, fill: '#f3e6c6', stroke: '#866537', 'stroke-width': 1.2 }));
+  parent.append(group);
+  return group;
 }
 
 /**
@@ -24,43 +175,31 @@ function mixColor(hexA, hexB, t) {
 export function createMotionView(svg, { onAngleChange }) {
   svg.replaceChildren();
 
-  // Materialverläufe abgestimmt auf assets/knie-seite.jpg
   const defs = el('defs');
   defs.innerHTML = `
-    <linearGradient id="bone-femur" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#f2e4c7"/>
-      <stop offset="38%" stop-color="#e3cba0"/>
-      <stop offset="78%" stop-color="#c9ab7a"/>
-      <stop offset="100%" stop-color="#a88858"/>
+    <linearGradient id="bone-shaft" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#e2c994"/>
+      <stop offset="34%" stop-color="#f3e4bf"/>
+      <stop offset="70%" stop-color="#e0c68f"/>
+      <stop offset="100%" stop-color="#b8965c"/>
     </linearGradient>
-    <linearGradient id="bone-tibia" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#efe0c2"/>
-      <stop offset="45%" stop-color="#dec496"/>
-      <stop offset="85%" stop-color="#c09f6d"/>
-      <stop offset="100%" stop-color="#a48454"/>
+    <linearGradient id="cartilage-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#b3bccb"/>
+      <stop offset="30%" stop-color="#eaf0f7"/>
+      <stop offset="62%" stop-color="#c3cede"/>
+      <stop offset="100%" stop-color="#98a6ba"/>
     </linearGradient>
-    <radialGradient id="cartilage-grad" cx="35%" cy="35%" r="70%">
-      <stop offset="0%" stop-color="#f5fafc"/>
-      <stop offset="55%" stop-color="#d2e2ea"/>
-      <stop offset="100%" stop-color="#9cb5c2"/>
+    <linearGradient id="meniscus-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e4eef1"/>
+      <stop offset="55%" stop-color="#b9cbd2"/>
+      <stop offset="100%" stop-color="#8ea6b0"/>
+    </linearGradient>
+    <radialGradient id="fatpad-grad" cx="40%" cy="35%" r="75%">
+      <stop offset="0%" stop-color="#f8dfa6"/>
+      <stop offset="100%" stop-color="#d3a761"/>
     </radialGradient>
-    <linearGradient id="tendon-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#fbf7f0"/>
-      <stop offset="55%" stop-color="#ebe0cf"/>
-      <stop offset="100%" stop-color="#cabba6"/>
-    </linearGradient>
-    <linearGradient id="fatpad-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#f0da9d"/>
-      <stop offset="100%" stop-color="#c9a25e"/>
-    </linearGradient>
-    <filter id="soft-shadow" x="-15%" y="-15%" width="130%" height="130%">
-      <feDropShadow dx="2" dy="6" stdDeviation="5" flood-color="#5d462e" flood-opacity="0.16"/>
-    </filter>
-    <marker id="force-arrow" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+    <marker id="force-arrow" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="5" markerHeight="5" orient="auto">
       <path d="M0 1 L9 5 L0 9 Z" fill="#b5681c"/>
-    </marker>
-    <marker id="motion-arrow" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
-      <path d="M0 1 L9 5 L0 9 Z" fill="#086c68"/>
     </marker>
   `;
   svg.append(defs);
@@ -74,195 +213,145 @@ export function createMotionView(svg, { onAngleChange }) {
   guides.append(lblFront, lblBack);
   svg.append(guides);
 
-  // Hauptgruppe mit weichem Präparat-Schatten
-  const scene = el('g', { filter: 'url(#soft-shadow)' });
+  const scene = el('g');
   svg.append(scene);
 
-  // 1. Hintere Muskulatur (Beuger & Wadenmuskel)
-  const posteriorLayer = el('g');
-  const hamMuscle = el('path', { stroke: '#7b3124', 'stroke-width': 1.5 });
-  const hamFibers = el('path', { fill: 'none', stroke: '#f0b6a6', 'stroke-opacity': 0.45, 'stroke-width': 1.2 });
-  const hamTendon = el('path', { fill: 'url(#tendon-grad)', stroke: '#9f8f7b', 'stroke-width': 1.4 });
-  const hamForce = el('path', { fill: 'none', stroke: '#b5681c', 'stroke-width': 3.2, 'stroke-linecap': 'round', 'marker-end': 'url(#force-arrow)' });
-  posteriorLayer.append(hamMuscle, hamFibers, hamTendon, hamForce);
-  scene.append(posteriorLayer);
+  // 1. Wadenmuskel: entspringt hinten am Oberschenkelknochen und zieht am Schienbein entlang
+  const calf = createBundle(scene, defs, 'calf-grad', { fibers: 9, muscle: false });
+  const calfStops = [...defs.querySelectorAll('#calf-grad stop')];
 
-  // 2. Beweglicher Unterschenkel (Schienbein, Wadenbein, Wadenmuskel, Meniskus-Keil, Kontaktspur)
+  // 2. Beweglicher Unterschenkel
   const tibiaGroup = el('g');
-  const calfMuscle = el('path', {
-    d: 'M32,36 C64,52 74,112 62,190 L38,194 C44,128 38,80 24,52 Z',
-    fill: '#bf624f',
-    stroke: '#7e3326',
-    'stroke-width': 1.4,
-    opacity: 0.9,
+  scene.append(tibiaGroup);
+  createBone(tibiaGroup, defs, 'tibia', {
+    d: 'M-42,6 C-30,1 -10,2 4,3 C20,4 34,-1 43,0 C48,3 48,14 45,20 C40,29 30,36 24,46 C18,58 17,90 16,130 L15,196 C2,201 -28,201 -40,196 C-41,150 -42,112 -46,82 C-49,70 -53,60 -50,49 C-47,41 -40,38 -41,30 C-45,22 -46,12 -42,6 Z',
+    gradient: 'bone-shaft',
+    grain: ['M-32,66 C-29,110 -28,150 -28,194', 'M-20,58 C-17,100 -17,150 -17,196', 'M-6,54 C-5,100 -6,150 -6,196', 'M6,60 C5,100 5,150 4,195'],
+    pores: [{ box: [-36, 9, 72, 14], count: 22, seed: 11 }, { box: [-32, 24, 50, 12], count: 9, seed: 29 }],
   });
-  const fibulaBone = el('path', {
-    d: 'M18,46 C26,38 40,42 42,56 C43,66 36,74 35,84 L36,196 L18,196 L18,82 C15,72 13,56 18,46 Z',
-    fill: 'url(#bone-tibia)',
-    stroke: '#8a6d45',
-    'stroke-width': 1.5,
+  createBone(tibiaGroup, defs, 'fibula', {
+    d: 'M22,42 C22,33 34,29 44,31 C54,32 61,39 60,48 C59,57 52,61 50,72 C48,102 49,150 50,196 C46,199 34,199 29,196 C30,150 30,102 28,74 C27,62 21,54 22,42 Z',
+    gradient: 'bone-shaft',
+    grain: ['M36,70 C36,110 37,150 37,197', 'M43,72 C42,110 43,150 43,197'],
+    pores: [{ box: [28, 38, 26, 14], count: 7, seed: 7 }],
   });
-  const tibiaBone = el('path', {
-    d: 'M-44,6 C-45,0 -36,-2 0,-2 C34,-2 45,0 44,6 C43,18 37,32 30,44 C26,56 26,120 26,196 L-28,196 C-28,128 -27,76 -35,54 C-42,46 -44,38 -38,30 C-42,20 -43,14 -44,6 Z',
-    fill: 'url(#bone-tibia)',
-    stroke: '#876a42',
-    'stroke-width': 1.7,
-  });
-  // Poröse Knochenstruktur-Andeutung am Schienbeinkopf
-  const tibiaSpongiosa = el('path', {
-    d: 'M-30,14 h6 M-14,18 h8 M8,16 h10 M24,14 h8 M-24,28 h9 M-4,26 h8 M14,28 h9 M-18,40 h8 M4,38 h9',
-    stroke: '#9f7f52',
-    'stroke-width': 1.8,
-    'stroke-linecap': 'round',
-    'stroke-dasharray': '1 7',
-    opacity: 0.55,
-  });
-  // Gelenkknorpel-Belag auf dem Schienbeinplateau
-  const tibiaCartilage = el('path', {
-    d: 'M-40,1 C-20,-3 20,-3 40,1 L39,6 C20,3 -20,3 -39,6 Z',
-    fill: 'url(#cartilage-grad)',
-    stroke: '#7c96a4',
-    'stroke-width': 1.1,
-  });
-  // Keilförmiger Meniskus (verschiebt sich leicht nach hinten beim Beugen)
-  const meniscusGroup = el('g');
-  const meniscusBody = el('path', {
-    d: 'M-32,-2 C-16,-7 18,-7 34,-2 C36,-9 32,-14 26,-14 C16,-9 -14,-9 -25,-14 C-31,-14 -35,-9 -32,-2 Z',
-    fill: 'url(#cartilage-grad)',
-    stroke: '#6c8796',
-    'stroke-width': 1.4,
-  });
-  meniscusGroup.append(meniscusBody);
+  tibiaGroup.append(el('path', {
+    d: 'M-41,5 C-28,0 -10,1 4,2 C20,3 33,-2 43,-1 L43,2 C33,2 20,6 4,6 C-10,5 -28,4 -41,8 Z',
+    fill: '#e7dfe8', stroke: '#9d93a6', 'stroke-width': 0.9,
+  }));
 
+  // Meniskus im Seitenbild: außen hoch, in der Mitte flach. Er wandert beim Beugen etwas nach hinten.
+  const meniscusGroup = el('g');
+  meniscusGroup.append(
+    el('path', {
+      d: 'M-31,-11 C-30,-17 -25,-18 -21,-15 C-8,-6 21,-6 33,-15 C37,-18 43,-17 44,-11 L44,-2 C30,3 -17,3 -31,0 Z',
+      fill: 'url(#meniscus-grad)', stroke: '#6f8894', 'stroke-width': 1.2,
+    }),
+    el('path', { d: 'M-27,-13 C-14,-3 24,-3 39,-14', fill: 'none', stroke: '#ffffff', 'stroke-opacity': 0.75, 'stroke-width': 1.6, 'stroke-linecap': 'round' }),
+  );
   // Kontaktspur auf dem Schienbeinplateau (zeigt Roll-Gleit-Wanderung)
   const contactTrack = el('line', {
-    x1: 0,
-    y1: -3,
-    x2: SAGITTAL.maxContactShiftPx,
-    y2: -3,
-    stroke: '#b5681c',
-    'stroke-width': 3,
-    'stroke-linecap': 'round',
-    opacity: 0.55,
+    x1: 0, y1: -3, x2: SAGITTAL.maxContactShiftPx, y2: -3,
+    stroke: '#b5681c', 'stroke-width': 3, 'stroke-linecap': 'round', opacity: 0.55,
   });
-  const pureRollGhost = el('g', { opacity: 0 });
-  const pureRollLine = el('line', {
-    x1: 20,
-    y1: -3,
-    x2: 64,
-    y2: -3,
-    stroke: '#883b32',
-    'stroke-width': 2,
-    'stroke-dasharray': '4 3',
-  });
-  const pureRollDot = el('circle', {
-    cx: 64,
-    cy: -3,
-    r: 4.5,
-    fill: '#fffaf4',
-    stroke: '#883b32',
-    'stroke-width': 2,
-  });
-  pureRollGhost.append(pureRollLine, pureRollDot);
+  tibiaGroup.append(meniscusGroup, contactTrack);
 
-  tibiaGroup.append(calfMuscle, fibulaBone, tibiaBone, tibiaSpongiosa, tibiaCartilage, meniscusGroup, contactTrack, pureRollGhost);
-  scene.append(tibiaGroup);
+  // 3. Fettkörper hinter der Kniescheibensehne
+  const fatPad = el('path', { fill: 'url(#fatpad-grad)', stroke: '#a8843f', 'stroke-width': 1.1, 'stroke-linejoin': 'round' });
+  scene.append(fatPad);
 
-  // 3. Fester Oberschenkelknochen (Femur) mit abgerundeter Gelenkrolle & Knorpelkappe
+  // 4. Fester Oberschenkelknochen: Knorpelkappe hinter dem Knochen, wie im Präparat als heller Rand sichtbar
   const femurGroup = el('g');
-  const femurBone = el('path', {
-    d: 'M262,24 L330,24 L322,162 C336,184 352,208 350,238 C348,274 326,288 296,286 C264,284 246,262 246,232 C246,204 256,182 262,158 Z',
-    fill: 'url(#bone-femur)',
-    stroke: '#876a42',
-    'stroke-width': 1.7,
-  });
-  const femurSpongiosa = el('path', {
-    d: 'M278,196 h8 M298,192 h9 M316,202 h8 M274,216 h9 M294,212 h10 M318,220 h8 M282,238 h9 M304,236 h9 M292,256 h8',
-    stroke: '#9f7f52',
-    'stroke-width': 1.8,
-    'stroke-linecap': 'round',
-    'stroke-dasharray': '1 7',
-    opacity: 0.55,
-  });
-  // Glänzender Gelenkknorpel über Gleitrinne und Kondylen-Unterseite
-  const femurCartilage = el('path', {
-    d: 'M252,190 C244,210 242,244 254,268 C268,285 288,290 310,287 C334,284 352,262 350,234 C349,218 344,205 339,198 C342,216 341,236 334,252 C323,274 294,281 272,272 C256,262 251,238 256,214 C258,203 257,195 252,190 Z',
-    fill: 'url(#cartilage-grad)',
-    stroke: '#75909e',
-    'stroke-width': 1.4,
-  });
-  // Referenzpunkt auf der Unterseite der Oberschenkelrolle (0°-Startpunkt)
-  const femurRefDot = el('circle', {
-    cx: SAGITTAL.condyleCenter.x,
-    cy: SAGITTAL.condyleCenter.y + SAGITTAL.condyleRadius,
-    r: 4,
-    fill: '#6d625a',
-    stroke: '#fffaf4',
-    'stroke-width': 1.6,
-  });
-  femurGroup.append(femurBone, femurSpongiosa, femurCartilage, femurRefDot);
   scene.append(femurGroup);
-
-  // 4. Bänder-Ebene (Kreuzbänder im Gelenkinneren + Außenband seitlich)
-  const bandsLayer = el('g');
-  const aclBand = el('path', { fill: 'none', stroke: '#086c68', 'stroke-width': 5.5, 'stroke-linecap': 'round', opacity: 0.85 });
-  const pclBand = el('path', { fill: 'none', stroke: '#07534f', 'stroke-width': 5.5, 'stroke-linecap': 'round', opacity: 0.88 });
-  const lclBand = el('path', { fill: 'none', stroke: '#f0e7d8', 'stroke-width': 8, 'stroke-linecap': 'round' });
-  const lclOutline = el('path', { fill: 'none', stroke: '#086c68', 'stroke-width': 2.2, 'stroke-linecap': 'round' });
-  bandsLayer.append(pclBand, aclBand, lclBand, lclOutline);
-  scene.append(bandsLayer);
-
-  // 5. Vordere Einheit: Hoffa-Fettkörper, Streckmuskel (Quadrizeps), Sehnen, Kniescheibe
-  const anteriorLayer = el('g');
-  const fatPad = el('path', { fill: 'url(#fatpad-grad)', stroke: '#a48244', 'stroke-width': 1.2, opacity: 0.86 });
-  const quadMuscle = el('path', { stroke: '#7b3124', 'stroke-width': 1.5 });
-  const quadFibers = el('path', { fill: 'none', stroke: '#f0b6a6', 'stroke-opacity': 0.45, 'stroke-width': 1.2 });
-  const quadTendon = el('path', { fill: 'url(#tendon-grad)', stroke: '#9f8f7b', 'stroke-width': 1.4 });
-  const patellarTendon = el('path', { fill: 'url(#tendon-grad)', stroke: '#9f8f7b', 'stroke-width': 1.4 });
-  const patellaBone = el('path', {
-    d: 'M-14,-21 C-6,-27 11,-21 15,-6 C18,8 12,24 1,26 C-11,27 -17,12 -17,-3 C-17,-12 -16,-17 -14,-21 Z',
-    fill: 'url(#bone-femur)',
-    stroke: '#876a42',
-    'stroke-width': 1.6,
+  femurGroup.append(
+    el('path', {
+      d: 'M252,203 C244,205 242,222 245,240 C248,257 258,269 272,277 C284,283 298,285 311,284 C327,283 341,271 346,256 C350,244 347,234 340,226 L300,226 Z',
+      fill: 'url(#cartilage-grad)', stroke: '#76869b', 'stroke-width': 1.3,
+    }),
+    el('path', { d: 'M250,212 C248,238 257,262 285,276', fill: 'none', stroke: '#ffffff', 'stroke-opacity': 0.85, 'stroke-width': 3.2, 'stroke-linecap': 'round' }),
+  );
+  createBone(femurGroup, defs, 'femur', {
+    d: 'M284,32 C284,72 284,118 280,146 C277,168 266,186 257,198 C253,204 256,205 260,205 C267,206 267,212 266,221 C265,238 270,249 278,257 C287,267 298,274 311,275 C324,275 335,266 340,254 C345,241 341,228 334,219 C331,214 331,207 333,196 C336,170 336,110 336,32 Z',
+    gradient: 'bone-shaft',
+    grain: ['M293,40 C293,90 292,130 288,164', 'M302,40 C302,96 301,146 296,186', 'M313,40 C313,96 313,146 314,186', 'M324,40 C324,96 324,146 325,184'],
+    pores: [{ box: [272, 206, 58, 22], count: 20, seed: 5 }, { box: [276, 230, 54, 32], count: 20, seed: 17 }],
+    cut: { cx: 310, cy: 32, rx: 26, ry: 5.5 },
   });
-  const patellaGroup = el('g');
-  patellaGroup.append(patellaBone);
-  const quadForce = el('path', { fill: 'none', stroke: '#b5681c', 'stroke-width': 3.2, 'stroke-linecap': 'round', 'marker-end': 'url(#force-arrow)' });
-  anteriorLayer.append(fatPad, quadMuscle, quadFibers, quadTendon, patellarTendon, patellaGroup, quadForce);
-  scene.append(anteriorLayer);
 
-  // 6. Kontaktpunkt-Marker (Roll-Gleit-Highlight)
+  // 5. Bänder: Kreuzbänder im Gelenkinneren (durchscheinend) und Außenband
+  const bandsLayer = el('g');
+  scene.append(bandsLayer);
+  const crossAttrs = { fill: 'none', 'stroke-width': 6, 'stroke-linecap': 'round', opacity: 0.62 };
+  const pclBand = el('path', { ...crossAttrs, stroke: '#07534f' });
+  const aclBand = el('path', { ...crossAttrs, stroke: '#086c68' });
+  bandsLayer.append(pclBand, aclBand);
+  const lcl = createBundle(bandsLayer, defs, 'lcl-grad', { fibers: 6, muscle: false, edge: '#086c68' });
+
+  // 6. Hintere Beugemuskulatur setzt am Wadenbeinköpfchen an
+  const ham = createBundle(scene, defs, 'ham-grad', { fibers: 11, seam: true });
+
+  // 7. Vordere Einheit: Strecker mit Sehne, Kniescheibe, Kniescheibensehne
+  const quad = createBundle(scene, defs, 'quad-grad', { fibers: 11, seam: true });
+  const patellarTendon = createBundle(scene, defs, 'patellar-grad', { fibers: 7, muscle: false });
+  const patellaGroup = el('g');
+  scene.append(patellaGroup);
+  patellaGroup.append(el('path', {
+    d: 'M6,-19 C14,-16 19,-8 18,2 C18,10 13,16 6,18 Z',
+    fill: 'url(#cartilage-grad)', stroke: '#76869b', 'stroke-width': 1,
+  }));
+  createBone(patellaGroup, defs, 'patella', {
+    d: 'M-11,-21 C-5,-25 4,-23 9,-18 C13,-12 13,0 11,8 C8,15 3,20 -3,23 C-9,21 -14,13 -17,2 C-18,-8 -16,-17 -11,-21 Z',
+    gradient: 'bone-shaft',
+    grain: ['M-9,-16 C-11,-4 -8,8 -4,17', 'M-2,-19 C-4,-4 -2,8 0,15'],
+    pores: [{ box: [-10, -14, 18, 24], count: 6, seed: 3 }],
+  });
+
+  const forceAttrs = { fill: 'none', stroke: '#b5681c', 'stroke-width': 3.6, 'stroke-linecap': 'round', 'marker-end': 'url(#force-arrow)' };
+  const quadForce = el('path', forceAttrs);
+  const hamForce = el('path', forceAttrs);
+  scene.append(quadForce, hamForce);
+
+  // 8. Kontaktpunkt-Marker (Roll-Gleit-Highlight)
   const contactLayer = el('g');
   const contactHalo = el('circle', { r: 10, fill: 'rgba(181, 104, 28, 0.2)', stroke: '#b5681c', 'stroke-width': 1.8 });
   const contactCore = el('circle', { r: 4.5, fill: '#fffaf4', stroke: '#b5681c', 'stroke-width': 2.6 });
   contactLayer.append(contactHalo, contactCore);
   svg.append(contactLayer);
 
-  // 7. Dezente Funktionsbeschriftungen direkt im Modell (mit hellem Papier-Halo für Lesbarkeit)
+  // 9. Beschriftungen mit Führungslinie zur jeweiligen Struktur
   const labelsLayer = el('g', {
-    'font-size': 12.5,
+    'font-size': 13.5,
     'font-weight': 650,
-    fill: '#282725',
     'pointer-events': 'none',
     style: 'paint-order: stroke; stroke: #f6eee5; stroke-width: 4px; stroke-linejoin: round;',
   });
-  const mkLabel = (text, x, y, anchor = 'start', color = '#282725') => {
-    const t = el('text', { x, y, 'text-anchor': anchor, fill: color });
-    t.textContent = text;
-    return t;
-  };
-  const lblQuad = mkLabel('Streckmuskel', 164, 86, 'end', '#883b32');
-  const lblHam = mkLabel('Beugemuskulatur', 432, 74, 'start', '#883b32');
-  const lblPatella = mkLabel('Kniescheibe', 164, 232, 'end', '#282725');
-  const lblTendon = mkLabel('Kniescheibensehne', 176, 326, 'end', '#6d625a');
-  const lblBand = mkLabel('Kreuz- & Seitenbänder', 438, 178, 'start', '#07534f');
-  const bandLeader = el('path', { fill: 'none', stroke: '#086c68', 'stroke-width': 1.3, 'stroke-dasharray': '3 3' });
-  const lblContact = mkLabel('Roll-Gleit-Kontakt', 152, 424, 'start', '#924c0c');
-  const contactLeader = el('path', { fill: 'none', stroke: '#b5681c', 'stroke-width': 1.4, 'stroke-dasharray': '3 3' });
-  labelsLayer.append(lblQuad, lblHam, lblPatella, lblTendon, bandLeader, lblBand, contactLeader, lblContact);
   svg.append(labelsLayer);
+  const mkLabel = (text, anchor, color, lineColor = '#533e2a') => {
+    const leader = el('path', { fill: 'none', stroke: lineColor, 'stroke-width': 1.3, 'stroke-dasharray': '3 3', style: 'paint-order: normal' });
+    const node = el('text', { 'text-anchor': anchor, fill: color });
+    node.textContent = text;
+    labelsLayer.append(leader, node);
+    return {
+      place(x, y, tx, ty) {
+        node.setAttribute('x', x.toFixed(0));
+        node.setAttribute('y', y.toFixed(0));
+        const from = anchor === 'end' ? x + 6 : x - 6;
+        leader.setAttribute('d', `M${from.toFixed(1)},${(y - 4).toFixed(1)} L${tx.toFixed(1)},${ty.toFixed(1)}`);
+      },
+      toggle(hidden) {
+        node.toggleAttribute('hidden', hidden);
+        leader.toggleAttribute('hidden', hidden);
+      },
+    };
+  };
+  const lblQuad = mkLabel('Streckmuskel', 'end', '#883b32');
+  const lblPatella = mkLabel('Kniescheibe', 'end', '#282725');
+  const lblTendon = mkLabel('Kniescheibensehne', 'end', '#6d625a');
+  const lblContact = mkLabel('Roll-Gleit-Kontakt', 'end', '#924c0c', '#b5681c');
+  const lblHam = mkLabel('Beugemuskulatur', 'start', '#883b32');
+  const lblBand = mkLabel('Kreuz- & Seitenbänder', 'start', '#07534f', '#086c68');
 
-  // 8. Direkt anfassbarer Griff am Unterschenkel (Ziehen & Tastatur)
+  // 10. Direkt anfassbarer Griff am Unterschenkel (Ziehen & Tastatur)
   const handleGroup = el('g', {
     'data-drag-handle': 'true',
     tabindex: '0',
@@ -342,186 +431,126 @@ export function createMotionView(svg, { onAngleChange }) {
     currentAngle = angleDeg;
     const k = kneeKinematics(angleDeg, situation);
     const { tibiaOrigin, patella, tuberosity, hamstringInsert, lclFibula, aclTibia, pclTibia, contactFemur } = k;
+    const C = SAGITTAL.condyleCenter;
+    const tibiaPoint = (x, y) => {
+      const p = tibiaLocalToWorld({ x, y }, tibiaOrigin, k.angleDeg);
+      return [p.x, p.y];
+    };
+    const tilt = (patella.tiltDeg * Math.PI) / 180;
+    const patellaPoint = (x, y) => [
+      patella.x + x * Math.cos(tilt) - y * Math.sin(tilt),
+      patella.y + x * Math.sin(tilt) + y * Math.cos(tilt),
+    ];
 
-    // 1. Unterschenkel positionieren & rotieren (-angleDeg = nach hinten beugen)
     tibiaGroup.setAttribute(
       'transform',
       `translate(${tibiaOrigin.x.toFixed(1)}, ${tibiaOrigin.y.toFixed(1)}) rotate(${(-k.angleDeg).toFixed(2)})`
     );
     meniscusGroup.setAttribute('transform', `translate(${k.meniscusShiftLocal.toFixed(1)}, 0)`);
-
-    // Vergleichs-Hinweis bei stärkerer Beugung: wo die Rolle bei reinem Rollen landen würde
-    pureRollGhost.setAttribute('opacity', k.angleDeg > 42 && showBands ? '0.85' : '0');
-
-    // 2. Kniescheibe & Sehnen (Quadrizepssehne + Kniescheibensehne)
     patellaGroup.setAttribute(
       'transform',
-      `translate(${patella.x.toFixed(1)}, ${patella.y.toFixed(1)}) rotate(${k.patella.tiltDeg.toFixed(1)})`
+      `translate(${patella.x.toFixed(1)}, ${patella.y.toFixed(1)}) rotate(${patella.tiltDeg.toFixed(1)})`
     );
 
-    const qTop = SAGITTAL.quadOrigin;
-    const qMidX = (qTop.x + patella.x) / 2 - 14 - k.quadActivity * 7;
-    const qMidY = (qTop.y + patella.y) / 2;
-    const quadColor = mixColor('#cc7a67', '#9c3626', k.quadActivity);
-    quadMuscle.setAttribute('fill', quadColor);
+    // Wadenmuskel vom hinteren Oberschenkelknochen zum Unterschenkel
+    calf.update([[336, 238], tibiaPoint(64, 46), tibiaPoint(74, 100), tibiaPoint(70, 196)], [[0, 5], [0.3, 10], [0.62, 21], [1, 18]]);
+    ['#e2d3c9', '#d98f80', '#cd7767', '#c26a5a'].forEach((color, i) => calfStops[i].setAttribute('stop-color', color));
 
-    const bellyW = 24 + k.quadActivity * 8 - k.quadStretch * 4;
-    const qEndX = qTop.x + (patella.x - qTop.x) * 0.62;
-    const qEndY = qTop.y + (patella.y - qTop.y) * 0.62;
-    quadMuscle.setAttribute(
-      'd',
-      `M${qTop.x - 20},${qTop.y} C${qMidX - bellyW},${qMidY - 12} ${qEndX - 18},${qEndY - 8} ${qEndX - 10},${qEndY + 8} L${qEndX + 12},${qEndY + 4} C${qMidX + bellyW * 0.8},${qMidY - 10} ${qTop.x + 26},${qTop.y + 8} ${qTop.x + 20},${qTop.y} Z`
-    );
-    quadFibers.setAttribute(
-      'd',
-      `M${qTop.x - 6},${qTop.y + 8} Q${qMidX - 4},${qMidY - 10} ${qEndX - 2},${qEndY + 4} M${qTop.x + 7},${qTop.y + 8} Q${qMidX + 8},${qMidY - 8} ${qEndX + 5},${qEndY + 3}`
-    );
-
-    // Quadrizepssehne schmiegt sich bei tiefer Beugung sauber um die vordere Gleitrinne herum
-    const wrapPull = 12 + k.norm * 46;
-    const qtCtrlX = Math.min((qEndX + patella.x) / 2, SAGITTAL.condyleCenter.x - 42) - wrapPull;
-    const qtCtrlY = (qEndY + patella.y) / 2 + k.norm * 18;
-    quadTendon.setAttribute(
-      'd',
-      `M${qEndX - 10},${qEndY + 4} Q${(qtCtrlX - 9).toFixed(1)},${qtCtrlY.toFixed(1)} ${(patella.x - 10).toFixed(1)},${(patella.y - 14).toFixed(1)} L${(patella.x + 10).toFixed(1)},${(patella.y - 12).toFixed(1)} Q${(qtCtrlX + 10).toFixed(1)},${(qtCtrlY - 4).toFixed(1)} ${qEndX + 11},${qEndY + 2} Z`
-    );
-
-    // Kniescheibensehne (Patellasehne) von Kniescheibe zur Schienbein-Rauigkeit
-    const dxPT = tuberosity.x - patella.x;
-    const dyPT = tuberosity.y - patella.y;
-    const lenPT = Math.max(1, Math.hypot(dxPT, dyPT));
-    const nxPT = (-dyPT / lenPT) * 8;
-    const nyPT = (dxPT / lenPT) * 8;
-    patellarTendon.setAttribute(
-      'd',
-      `M${(patella.x - nxPT).toFixed(1)},${(patella.y - nyPT).toFixed(1)} L${(tuberosity.x - nxPT * 0.85).toFixed(1)},${(tuberosity.y - nyPT * 0.85).toFixed(1)} L${(tuberosity.x + nxPT * 0.85).toFixed(1)},${(tuberosity.y + nyPT * 0.85).toFixed(1)} L${(patella.x + nxPT).toFixed(1)},${(patella.y + nyPT).toFixed(1)} Z`
+    // Strecker: läuft gerade zur Gelenkrolle und schmiegt sich beim Beugen um sie herum bis zur Kniescheibe
+    const top = SAGITTAL.quadOrigin;
+    const [px, py] = patellaPoint(-2, -20);
+    const wrapRadius = Math.hypot(px - C.x, py - C.y);
+    const distTop = Math.hypot(top.x - C.x, top.y - C.y);
+    const full = (a) => (a + 2 * Math.PI) % (2 * Math.PI);
+    const tangent = full(Math.atan2(top.y - C.y, top.x - C.x) - Math.acos(Math.min(1, wrapRadius / distTop)));
+    const patellaAngle = full(Math.atan2(py - C.y, px - C.x));
+    const quadPoints = [[top.x, top.y]];
+    const arc = tangent - patellaAngle;
+    const start = arc > 0 ? [C.x + wrapRadius * Math.cos(tangent), C.y + wrapRadius * Math.sin(tangent)] : [px, py];
+    for (const f of [0.25, 0.5, 0.75]) quadPoints.push([top.x + (start[0] - top.x) * f, top.y + (start[1] - top.y) * f]);
+    const steps = arc > 0.05 ? Math.ceil(arc / 0.3) : 0;
+    for (let i = 0; i < steps; i++) {
+      const a = tangent - (arc * i) / steps;
+      quadPoints.push([C.x + wrapRadius * Math.cos(a), C.y + wrapRadius * Math.sin(a)]);
+    }
+    quadPoints.push([px, py]);
+    const straight = 4 / (quadPoints.length - 1); // Anteil der Kurve bis zur Gelenkrolle
+    const quadEnd = straight * 0.7;
+    const quadBelly = 25 + k.quadActivity * 4;
+    quad.update(
+      quadPoints,
+      [[0, 20], [quadEnd * 0.45, quadBelly], [quadEnd, 13], [quadEnd * 1.28, 8], [1, 11]],
+      { muscleEnd: quadEnd, activity: k.quadActivity }
     );
 
-    // Hoffa-Fettkörper zwischen Kniescheibensehne und Gelenkspalt
-    const midPTx = (patella.x + tuberosity.x) / 2;
-    const midPTy = (patella.y + tuberosity.y) / 2;
+    const tendonTop = patellaPoint(-2, 18);
+    patellarTendon.update([tendonTop, [tuberosity.x, tuberosity.y]], [[0, 9], [0.45, 7.5], [0.86, 9], [1, 3.5]]);
+
+    // Fettkörper füllt den Raum zwischen Kniescheibensehne, Gelenkrolle und Schienbein
+    const inner = patellaPoint(12, 16);
+    const low = tibiaPoint(-34, 30);
+    const back = tibiaPoint(-22, -2);
+    const mid = [(inner[0] + back[0]) / 2, (inner[1] + back[1]) / 2];
     fatPad.setAttribute(
       'd',
-      `M${(patella.x + 8).toFixed(1)},${(patella.y + 16).toFixed(1)} Q${(midPTx + 22).toFixed(1)},${(midPTy - 2).toFixed(1)} ${(tuberosity.x + 12).toFixed(1)},${(tuberosity.y - 16).toFixed(1)} L${(midPTx + 4).toFixed(1)},${(midPTy + 2).toFixed(1)} Z`
+      `M${tendonTop[0].toFixed(1)},${tendonTop[1].toFixed(1)} L${inner[0].toFixed(1)},${inner[1].toFixed(1)} Q${mid[0].toFixed(1)},${mid[1].toFixed(1)} ${back[0].toFixed(1)},${back[1].toFixed(1)} L${low[0].toFixed(1)},${low[1].toFixed(1)} Z`
     );
 
-    // Kraftpfeil an Strecksehne (sichtbar wenn Strecker aktiv)
-    const showQuadArrow = k.quadActivity > 0.34;
-    quadForce.setAttribute('opacity', showQuadArrow ? String(Math.min(1, k.quadActivity)) : '0');
-    if (showQuadArrow) {
-      quadForce.setAttribute(
-        'd',
-        `M${(midPTx - nxPT * 1.9).toFixed(1)},${(midPTy - nyPT * 1.9).toFixed(1)} L${(patella.x - nxPT * 2.1).toFixed(1)},${(patella.y - nyPT * 2.1).toFixed(1)}`
-      );
-    }
-
-    // 3. Hintere Beugemuskulatur (Antagonist) & Beugersehne
+    // Beuger: Muskel verkürzt und verdickt sich beim Beugen
     const hTop = SAGITTAL.hamstringOrigin;
-    const hColor = mixColor('#cc7a67', '#9c3626', k.hamActivity);
-    hamMuscle.setAttribute('fill', hColor);
-    const hBellyW = 20 + k.hamActivity * 8 - k.hamStretch * 3;
-    const hEndX = hTop.x + (hamstringInsert.x - hTop.x) * 0.56;
-    const hEndY = hTop.y + (hamstringInsert.y - hTop.y) * 0.56;
-    const hMidX = (hTop.x + hEndX) / 2 + 12;
-    const hMidY = (hTop.y + hEndY) / 2;
-
-    hamMuscle.setAttribute(
-      'd',
-      `M${hTop.x - 16},${hTop.y} C${hMidX - hBellyW},${hMidY} ${hEndX - 10},${hEndY - 6} ${hEndX - 7},${hEndY + 6} L${hEndX + 8},${hEndY + 4} C${hMidX + hBellyW},${hMidY} ${hTop.x + 22},${hTop.y + 8} ${hTop.x + 18},${hTop.y} Z`
-    );
-    hamFibers.setAttribute(
-      'd',
-      `M${hTop.x - 3},${hTop.y + 8} Q${hMidX - 3},${hMidY} ${hEndX - 1},${hEndY + 3} M${hTop.x + 8},${hTop.y + 8} Q${hMidX + 8},${hMidY} ${hEndX + 4},${hEndY + 2}`
+    const hEnd = [hamstringInsert.x, hamstringInsert.y];
+    const hLength = Math.hypot(hEnd[0] - hTop.x, hEnd[1] - hTop.y);
+    const hBelly = 19 + (1 - Math.min(1, hLength / 290)) * 12 + k.hamActivity * 3;
+    const hamPoint = (f, bulge) => [hTop.x + (hEnd[0] - hTop.x) * f + bulge, hTop.y + (hEnd[1] - hTop.y) * f];
+    ham.update(
+      [[hTop.x, hTop.y], hamPoint(0.3, 5), hamPoint(0.62, 2), hEnd],
+      [[0, 18], [0.24, hBelly], [0.54, 11], [0.68, 6.5], [0.9, 6.5], [1, 2.5]],
+      { muscleEnd: 0.56, activity: k.hamActivity }
     );
 
-    const dxHT = hamstringInsert.x - hEndX;
-    const dyHT = hamstringInsert.y - hEndY;
-    const lenHT = Math.max(1, Math.hypot(dxHT, dyHT));
-    const nxHT = (-dyHT / lenHT) * 5.5;
-    const nyHT = (dxHT / lenHT) * 5.5;
-    hamTendon.setAttribute(
-      'd',
-      `M${(hEndX - nxHT).toFixed(1)},${(hEndY - nyHT).toFixed(1)} L${(hamstringInsert.x - nxHT * 0.8).toFixed(1)},${(hamstringInsert.y - nyHT * 0.8).toFixed(1)} L${(hamstringInsert.x + nxHT * 0.8).toFixed(1)},${(hamstringInsert.y + nyHT * 0.8).toFixed(1)} L${(hEndX + nxHT).toFixed(1)},${(hEndY + nyHT).toFixed(1)} Z`
-    );
+    // Kraftpfeile neben der ziehenden Sehne
+    const arrow = (node, from, to, offset, activity) => {
+      const len = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1;
+      const n = [(-(to[1] - from[1]) / len) * offset, ((to[0] - from[0]) / len) * offset];
+      const at = (f) => `${(from[0] + (to[0] - from[0]) * f + n[0]).toFixed(1)},${(from[1] + (to[1] - from[1]) * f + n[1]).toFixed(1)}`;
+      node.setAttribute('d', `M${at(0.18)} L${at(0.8)}`);
+      node.setAttribute('opacity', activity > 0.45 ? activity.toFixed(2) : '0');
+    };
+    arrow(quadForce, [tuberosity.x, tuberosity.y], tendonTop, -17, k.quadActivity);
+    arrow(hamForce, hEnd, hamPoint(0.6, 0), 17, k.hamActivity);
 
-    const showHamArrow = k.hamActivity > 0.45;
-    hamForce.setAttribute('opacity', showHamArrow ? String(Math.min(1, k.hamActivity)) : '0');
-    if (showHamArrow) {
-      const mhx = (hEndX + hamstringInsert.x) / 2 + 16;
-      const mhy = (hEndY + hamstringInsert.y) / 2;
-      hamForce.setAttribute(
-        'd',
-        `M${(mhx + (hamstringInsert.x - hEndX) * 0.25).toFixed(1)},${(mhy + (hamstringInsert.y - hEndY) * 0.25).toFixed(1)} L${(mhx - (hamstringInsert.x - hEndX) * 0.3).toFixed(1)},${(mhy - (hamstringInsert.y - hEndY) * 0.3).toFixed(1)}`
-      );
-    }
-
-    // 4. Bänder: Kreuzbänder & Seitenband (Außenband)
-    bandsLayer.toggleAttribute('hidden', !showBands);
-    contactLayer.toggleAttribute('hidden', !showBands);
-    lblBand.toggleAttribute('hidden', !showBands);
-    bandLeader.toggleAttribute('hidden', !showBands);
-    lblContact.toggleAttribute('hidden', !showBands);
-    contactLeader.toggleAttribute('hidden', !showBands);
-
+    // Bänder und Kontaktpunkt
+    for (const layer of [bandsLayer, contactLayer, contactTrack]) layer.toggleAttribute('hidden', !showBands);
+    lblBand.toggle(!showBands);
+    lblContact.toggle(!showBands);
     if (showBands) {
-      aclBand.setAttribute(
-        'd',
-        `M${SAGITTAL.aclFemur.x},${SAGITTAL.aclFemur.y} L${aclTibia.x.toFixed(1)},${aclTibia.y.toFixed(1)}`
-      );
-      pclBand.setAttribute(
-        'd',
-        `M${SAGITTAL.pclFemur.x},${SAGITTAL.pclFemur.y} L${pclTibia.x.toFixed(1)},${pclTibia.y.toFixed(1)}`
-      );
-
-      // Seitenband: gerade und straff bei 0°, sanft durchhängend bei starker Beugung
-      const slack = (1 - k.collateralTension) * 18;
-      const lMidX = (SAGITTAL.lclFemur.x + lclFibula.x) / 2 + slack;
-      const lMidY = (SAGITTAL.lclFemur.y + lclFibula.y) / 2 + slack * 0.35;
-      const lclPath = `M${SAGITTAL.lclFemur.x},${SAGITTAL.lclFemur.y} Q${lMidX.toFixed(1)},${lMidY.toFixed(1)} ${lclFibula.x.toFixed(1)},${lclFibula.y.toFixed(1)}`;
-      lclBand.setAttribute('d', lclPath);
-      lclOutline.setAttribute('d', lclPath);
-      lclOutline.setAttribute('stroke-dasharray', k.collateralTension > 0.72 ? 'none' : '5 4');
-
-      // Bei starker Beugung weicht die Band-Beschriftung unter den Unterschenkel aus
-      const bandLabelX = k.angleDeg > 55 ? 430 : 438;
-      const bandLabelY = k.angleDeg > 55 ? 412 : 184;
-      lblBand.setAttribute('x', String(bandLabelX));
-      lblBand.setAttribute('y', String(bandLabelY));
-      bandLeader.setAttribute(
-        'd',
-        `M${bandLabelX - 6},${bandLabelY - 4} L${((SAGITTAL.lclFemur.x + lclFibula.x) / 2).toFixed(1)},${((SAGITTAL.lclFemur.y + lclFibula.y) / 2).toFixed(1)}`
-      );
+      aclBand.setAttribute('d', `M${SAGITTAL.aclFemur.x},${SAGITTAL.aclFemur.y} L${aclTibia.x.toFixed(1)},${aclTibia.y.toFixed(1)}`);
+      pclBand.setAttribute('d', `M${SAGITTAL.pclFemur.x},${SAGITTAL.pclFemur.y} L${pclTibia.x.toFixed(1)},${pclTibia.y.toFixed(1)}`);
+      // Außenband: gerade und straff bei 0°, leicht durchhängend in Beugung
+      const slack = (1 - k.collateralTension) * 14;
+      const F = SAGITTAL.lclFemur;
+      lcl.update([[F.x, F.y], [(F.x + lclFibula.x) / 2 + slack * 0.4, (F.y + lclFibula.y) / 2 + slack], [lclFibula.x, lclFibula.y]], [[0, 3], [0.14, 7.5], [0.45, 5], [0.86, 6], [1, 2.5]]);
+      contactHalo.setAttribute('cx', contactFemur.x.toFixed(1));
+      contactHalo.setAttribute('cy', contactFemur.y.toFixed(1));
+      contactCore.setAttribute('cx', contactFemur.x.toFixed(1));
+      contactCore.setAttribute('cy', contactFemur.y.toFixed(1));
+      lblContact.place(176, 440, contactFemur.x - 7, contactFemur.y + 7);
+      const bandTarget = [(F.x + lclFibula.x) / 2 + 4, (F.y + lclFibula.y) / 2 + slack];
+      if (k.angleDeg > 50) lblBand.place(290, 462, ...bandTarget);
+      else lblBand.place(424, 214, ...bandTarget);
     }
 
-    // 5. Kontaktpunkt-Marker (Roll-Gleit-Kontakt)
-    contactHalo.setAttribute('cx', contactFemur.x.toFixed(1));
-    contactHalo.setAttribute('cy', contactFemur.y.toFixed(1));
-    contactCore.setAttribute('cx', contactFemur.x.toFixed(1));
-    contactCore.setAttribute('cy', contactFemur.y.toFixed(1));
+    lblQuad.place(190, 92, top.x - 18, 88);
+    lblHam.place(428, 92, hTop.x + 20, 88);
+    const patellaFront = patellaPoint(-17, 0);
+    const patellaLabelY = Math.min(330, Math.max(200, patella.y + 5));
+    lblPatella.place(Math.min(190, patellaFront[0] - 22), patellaLabelY, ...patellaFront);
+    const tendonFront = [tendonTop[0] + (tuberosity.x - tendonTop[0]) * 0.4, tendonTop[1] + (tuberosity.y - tendonTop[1]) * 0.4];
+    lblTendon.place(176, Math.max(patellaLabelY + 34 + k.norm * 26, tendonFront[1] + 14), ...tendonFront);
 
-    // Kollisionsfreie Positionierung von Kniescheibe und Kniescheibensehne
-    const patLabelY = Math.max(152, Math.min(286, patella.y + 4));
-    const patLabelX = Math.max(150, Math.min(204, patella.x - 24));
-    const tenLabelY = Math.max(patLabelY + 28, Math.min(368, (patella.y + tuberosity.y) / 2 + 12));
-    lblPatella.setAttribute('x', patLabelX.toFixed(0));
-    lblPatella.setAttribute('y', patLabelY.toFixed(0));
-    lblTendon.setAttribute('x', '180');
-    lblTendon.setAttribute('y', tenLabelY.toFixed(0));
-
-    const labelContactX = 148;
-    const labelContactY = 434;
-    lblContact.setAttribute('x', String(labelContactX));
-    lblContact.setAttribute('y', String(labelContactY));
-    contactLeader.setAttribute(
-      'd',
-      `M${labelContactX + 68},${labelContactY - 14} L${contactFemur.x.toFixed(1)},${contactFemur.y.toFixed(1)}`
-    );
-
-    // 6. Zieh-Griff am unteren Ende des Schienbeins
-    const handleWorld = tibiaLocalToWorld({ x: 0, y: 164 }, tibiaOrigin, k.angleDeg);
-    const clampedX = Math.max(40, Math.min(600, handleWorld.x));
-    const clampedY = Math.max(60, Math.min(476, handleWorld.y));
-    handleGroup.setAttribute('transform', `translate(${clampedX.toFixed(1)}, ${clampedY.toFixed(1)})`);
+    // Zieh-Griff am unteren Ende des Schienbeins
+    const [hx, hy] = tibiaPoint(-12, 164);
+    handleGroup.setAttribute('transform', `translate(${Math.max(40, Math.min(600, hx)).toFixed(1)}, ${Math.max(60, Math.min(476, hy)).toFixed(1)})`);
     handleGroup.setAttribute('aria-valuenow', String(Math.round(k.angleDeg)));
     handleGroup.setAttribute('aria-valuetext', `${Math.round(k.angleDeg)} Grad Beugung`);
   }
