@@ -22,7 +22,7 @@ Stand: 21.12.2026
 | 4 | **„Die Kniescheibe ist nur ein Schutzschild vorn am Knie.“** | Die Kniescheibe (Patella) ist ein in die Strecksehne eingelagertes Sesambein. Sie schützt zwar auch von vorn, wirkt aber mechanisch vor allem als **Umlenkrolle**: Sie hält die Sehne auf Abstand zum Drehpunkt, vergrößert den Hebelarm und erleichtert das Strecken (z. B. beim Treppensteigen). | Station 2: Gleiten der Kniescheibe entlang der Gleitrinne + sichtbare Umlenkung der Sehnenlinie über die Kniescheibe. |
 | 5 | **„Bänder und Sehnen sind elastisch wie Gummibänder.“** | Bänder und Sehnen bestehen aus straffem, kollagenreichem Bindegewebe. Sie sind auf **hohe Zugfestigkeit** statt Dehnbarkeit ausgelegt, damit Kräfte direkt übertragen werden und Knochen sicher geführt bleiben. | Station 1 & „Stimmt das?“-Karte: deutliche Abgrenzung von Gummi-Vorstellung; Betonung von Zugfestigkeit und begrenzter Dehnbarkeit. |
 | 6 | **„Wenn ein Meniskus fehlt, wird das Gewicht größer.“** | Die Gewichtskraft `F` bleibt bei gleicher Bewegung gleich – aber ohne die keilförmigen Menisken berührt die runde Oberschenkelrolle das flache Schienbeinplateau auf einer **viel kleineren Kontaktfläche `A`**. Dadurch steigt der Flächendruck `p = F / A` stark an. | Station 3: interaktives Lastverteilungs-Modell (`F` und `A` getrennt veränderbar) + Keil-Querschnitt zeigen unmittelbar, warum kleinere Fläche bei gleicher Kraft zu deutlich höherem Druck führt. |
-| 7 | **„Beim Gehen oder Springen wirkt nur das einfache Körpergewicht aufs Knie.“** | Schon beim normalen Gehen wirken durch Hebel- und Beschleunigungskräfte rund das 2- bis 3-Fache des Körpergewichts im Kniegelenk, beim Treppensteigen etwa das 3- bis 4-Fache und beim Landen nach einem Sprung noch deutlich mehr. | Station 3: Alltags-Schnellwahl (Stehen, Gehen, Treppensteigen, Landung nach Sprung) mit nachvollziehbaren Modellwerten für eine 60-kg-Modellperson. |
+| 7 | **„Beim Gehen oder Springen wirkt nur das einfache Körpergewicht aufs Knie.“** | Schon beim normalen Gehen wirken durch Hebel- und Beschleunigungskräfte rund das 2,5-Fache des Körpergewichts im Kniegelenk, auf der Treppe etwa das 3- bis 3,5-Fache und beim Landen nach einem Sprung noch deutlich mehr. | Station 3: Alltags-Schnellwahl (Stehen, Gehen, Treppensteigen, Landung nach Sprung) mit nachvollziehbaren Modellwerten für eine 60-kg-Modellperson. |
 
 ---
 
@@ -54,11 +54,11 @@ Stand: 21.12.2026
 - **Physikalisches Modell (Sek-I-tauglich):**
   - Grundgleichung des Drucks: $p = \dfrac{F}{A}$ (Flächenpressung in $\text{N/cm}^2$).
   - Referenzperson im Modell: $m = 60\,\text{kg}$ (Gewichtskraft $F_G \approx 600\,\text{N}$, vereinfacht mit $g \approx 10\,\text{m/s}^2$ gut im Kopf nachvollziehbar).
-  - Typische Modell-Belastungskräfte pro Knie (Größenordnungen aus der Biomechanik, ausdrücklich als gerundete Beispielwerte gekennzeichnet):
-    - Beidbeinig stehen: $\approx 0{,}5 \times F_G \rightarrow 300\,\text{N}$
-    - Ruhiges Gehen (Stützphase): $\approx 2{,}0 \times F_G \rightarrow 1200\,\text{N}$
-    - Treppensteigen: $\approx 3{,}0 \times F_G \rightarrow 1800\,\text{N}$
-    - Landung nach Sprung (abgefedert): $\approx 4{,}5 \times F_G \rightarrow 2700\,\text{N}$
+  - Modell-Belastungskräfte pro Knie, gerundet für 600 N Gewichtskraft. Stand, Gehen und Treppe nach In-vivo-Messungen mit instrumentierter Knieprothese (Kutzner et al. 2010, *J Biomech* 43(11):2164–2173, n = 5):
+    - Beidbeinig stehen: gemessen 107 % → $\approx 1 \times F_G \rightarrow 600\,\text{N}$
+    - Gehen: gemessen 261 % → $\approx 2{,}5 \times F_G \rightarrow 1500\,\text{N}$
+    - Treppe: gemessen 316 % (auf) und 346 % (ab) → $\approx 3{,}3 \times F_G \rightarrow 2000\,\text{N}$
+    - Landung nach Sprung: $\approx 4{,}5 \times F_G \rightarrow 2700\,\text{N}$. **Schätzwert**, bei Kutzner nicht gemessen. Berechnete Spitzenwerte streuen stark, z. B. 2,5–5,0 × Körpergewicht über acht Sprungarten (*Knee Joint Forces During the Takeoff and Landing Phases of Different Types of Vertical Jumps*, University of Illinois, ideals.illinois.edu/items/87638).
   - Modell-Kontaktfläche $A$ (verstellbar zwischen $2{,}0\,\text{cm}^2$ und $8{,}0\,\text{cm}^2$):
     - Intakte Menisken (große, angepasste Auflage): Modellwert $A = 8{,}0\,\text{cm}^2$.
     - Stark verkleinerte Auflage (z. B. ohne flächigen Meniskus-Ausgleich): Modellwert $A = 2{,}0\,\text{cm}^2$ → bei gleicher Kraft vervierfacht sich der mittlere Druck!

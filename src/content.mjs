@@ -283,30 +283,32 @@ export const MENISCUS_STRUCTURES = [
 ];
 
 // Alltagssituationen für die Lastverteilung (60-kg-Modellperson, F_G ≈ 600 N)
+// Stand, Gehen, Treppe: gerundet nach Messungen an fünf Personen mit Messprothese
+// (Kutzner et al. 2010: 107 %, 261 %, 316–346 % des Körpergewichts). Landung: Schätzwert.
 export const LOAD_PRESETS = [
   {
     id: 'stehen',
     label: 'Stehen',
-    forceN: 300,
-    note: 'Beim ruhigen Stehen auf beiden Beinen trägt jedes Knie ungefähr das halbe Körpergewicht (Modellwert: 300 N).',
+    forceN: 600,
+    note: 'Beim ruhigen Stehen auf beiden Beinen wirkt in jedem Knie etwa das ganze Körpergewicht (ca. 1× = 600 N). Das Gewicht verteilt sich zwar auf zwei Beine, aber die Muskeln drücken das Gelenk zusätzlich zusammen.',
   },
   {
     id: 'gehen',
     label: 'Gehen',
-    forceN: 1200,
-    note: 'Beim Gehen lastet das Gewicht kurzzeitig auf einem Bein, plus Muskel- und Schrittkräfte (Modellwert: ca. 2× Körpergewicht = 1200 N).',
+    forceN: 1500,
+    note: 'Beim Gehen trägt kurzzeitig nur ein Bein. Dazu kommt der Zug der Muskeln (ca. 2,5× Körpergewicht = 1.500 N).',
   },
   {
     id: 'treppe',
-    label: 'Treppensteigen',
-    forceN: 1800,
-    note: 'Beim Treppensteigen zieht der Streckmuskel stark und erhöht die Kraft im Gelenk deutlich (Modellwert: ca. 3× Körpergewicht = 1800 N).',
+    label: 'Treppe',
+    forceN: 2000,
+    note: 'Auf der Treppe zieht der Streckmuskel stark und presst das Gelenk zusammen, treppab noch etwas mehr als treppauf (ca. 3 bis 3,5× Körpergewicht, hier 2.000 N).',
   },
   {
     id: 'landen',
     label: 'Springen & Landen',
     forceN: 2700,
-    note: 'Beim Landen muss der Körper abgebremst werden – die Kraft steigt auf ein Mehrfaches des Körpergewichts (Modellwert: ca. 4,5× = 2700 N).',
+    note: 'Beim Landen muss der Körper abgebremst werden. Die Kraft hängt stark von Höhe und Technik ab (Schätzwert: ca. 4,5× Körpergewicht = 2.700 N).',
   },
 ];
 
@@ -345,7 +347,7 @@ export const QUIZ_CARDS = [
     correct: true,
     explanation: 'Nach p = F / A verteilt sich dieselbe Kraft F auf halb so viel Fläche A – der Flächendruck p wird genau doppelt so groß. Genau davor schützen die keilförmigen Menisken.',
     checkLabel: 'Mit p = F / A testen',
-    action: { station: 'belastung', forceN: 1200, areaCm2: 4.0 },
+    action: { station: 'belastung', forceN: 1500, areaCm2: 4.0 },
   },
   {
     statement: 'Bei gestrecktem Bein sind die Seitenbänder gespannt und verhindern ein seitliches Wegknicken.',

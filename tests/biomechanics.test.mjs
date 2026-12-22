@@ -9,6 +9,7 @@ import {
   kneeKinematics,
   meniscusLoad,
 } from '../src/biomechanics.mjs';
+import { LOAD_PRESETS } from '../src/content.mjs';
 
 let passed = 0;
 function check(name, fn) {
@@ -93,6 +94,14 @@ check('Lastverteilung rechnet exakt p = F / A und skaliert umgekehrt proportiona
   assert.equal(half.pressureFactorVsFullArea, 2);
   assert.equal(quarter.pressureFactorVsFullArea, 4);
   assert.equal(full.bodyWeightFactor, 1200 / BODY_WEIGHT_N);
+});
+
+check('Alltagskräfte liegen in der Größenordnung der Messwerte von Kutzner et al. 2010', () => {
+  const faktor = Object.fromEntries(LOAD_PRESETS.map((p) => [p.id, meniscusLoad(p.forceN, 8).bodyWeightFactor]));
+  assert.ok(Math.abs(faktor.stehen - 1.07) < 0.15);
+  assert.ok(Math.abs(faktor.gehen - 2.61) < 0.15);
+  assert.ok(faktor.treppe >= 3.1 && faktor.treppe <= 3.5);
+  assert.equal(meniscusLoad(600, 8).pressureFactorVsStanding, 1);
 });
 
 check('Lastverteilung begrenzt Extrem- und Ungültigkeitswerte ohne Division durch 0', () => {

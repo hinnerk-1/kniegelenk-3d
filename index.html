@@ -230,15 +230,16 @@
           <div class="field">
             <span class="field-label">Alltagssituation (60-kg-Modellperson)</span>
             <div id="load-presets" class="preset-grid" role="group" aria-label="Alltagsbelastung wählen"></div>
+            <p class="small">Kräfte pro Knie: Stehen, Gehen und Treppe gerundet nach Messungen mit einer Messprothese (Kutzner u. a. 2010), Landen geschätzt.</p>
           </div>
 
           <div class="field">
             <div class="field-head">
               <label for="force-range">Kraft F</label>
-              <output id="force-value" class="numeric" for="force-range">1.200 N (2,0×)</output>
+              <output id="force-value" class="numeric" for="force-range">1.500 N (2,5×)</output>
             </div>
-            <input id="force-range" type="range" min="300" max="3000" step="100" value="1200">
-            <div class="range-ends" aria-hidden="true"><span>300 N (Stehen)</span><span>3.000 N (Sprung)</span></div>
+            <input id="force-range" type="range" min="600" max="3000" step="100" value="1500">
+            <div class="range-ends" aria-hidden="true"><span>600 N (Stehen)</span><span>3.000 N (Sprung)</span></div>
           </div>
 
           <div class="field">
@@ -257,9 +258,9 @@
           <div class="pressure-box" aria-live="polite">
             <div class="pressure-formula">
               <span class="small">Vereinfachtes Modell: p = F / A</span>
-              <strong id="pressure-readout" class="pressure-big numeric">150 N/cm²</strong>
+              <strong id="pressure-readout" class="pressure-big numeric">187,5 N/cm²</strong>
             </div>
-            <p id="pressure-equation" class="small numeric">1.200 N ÷ 8,0 cm² = 150 N/cm²</p>
+            <p id="pressure-equation" class="small numeric">1.500 N ÷ 8,0 cm² = 187,5 N/cm²</p>
             <div class="meter pressure-bar" aria-hidden="true"><span id="pressure-meter"></span></div>
             <p id="pressure-compare" class="compare-result"></p>
             <p class="model-caveat">Hinweis: Gleichmäßige ebene Flächenpressung als Modell. Keine medizinischen Grenzwerte.</p>
@@ -277,14 +278,14 @@
         <details id="pressure-exercise">
           <summary>Übung: Vorhersagen und mit p = F / A prüfen</summary>
           <div class="exercise-box">
-            <p id="load-q-text" class="exercise-prompt">Beim Gehen wirkt im Modell eine Kraft von 1.200 N. Die Kontaktfläche halbiert sich von 8 cm² auf 4 cm². Was passiert mit dem mittleren Flächendruck?</p>
+            <p id="load-q-text" class="exercise-prompt">Beim Gehen wirkt im Modell eine Kraft von 1.500 N. Die Kontaktfläche halbiert sich von 8 cm² auf 4 cm². Was passiert mit dem mittleren Flächendruck?</p>
             <div class="choices" role="group" aria-labelledby="load-q-text">
               <button type="button" data-load-ans="half">Er halbiert sich</button>
               <button type="button" data-load-ans="same">Er bleibt gleich</button>
               <button type="button" data-load-ans="double">Er verdoppelt sich</button>
             </div>
             <p id="load-q-feedback" class="feedback" role="status"></p>
-            <button type="button" id="load-q-apply" class="quiet">Einstellung (1.200 N · 4 cm²) im Modell zeigen ›</button>
+            <button type="button" id="load-q-apply" class="quiet">Einstellung (1.500 N · 4 cm²) im Modell zeigen ›</button>
           </div>
         </details>
       </div>
@@ -323,7 +324,7 @@
         <li>Die drei Präparatansichten sind KI-generierte schematische Illustrationen derselben Serie, keine medizinischen Aufnahmen. Zur Übersichtlichkeit sind Gelenkkapsel, Haut und umliegendes Gewebe entfernt.</li>
         <li>Das Bewegungsmodell zeigt die Beugung in einer Ebene von 0° bis 130° (ohne Überstreckung). Die geringe Innen- und Außendrehung im gebeugten Zustand wird erklärt, nicht räumlich gedreht.</li>
         <li>Das Roll-Gleit-Spiel und die Bandspannungen sind vereinfachte kinematische Zusammenhänge. In einem echten Knie wirken zusätzlich dreidimensionale Gelenkflächen, Muskelspannung und Gelenkflüssigkeit zusammen.</li>
-        <li>Das Lastverteilungsmodell nutzt die physikalische Grundgleichung <strong>p = F / A</strong> für eine 60-kg-Modellperson mit gerundeten Beispielkräften und gleichmäßiger Flächenpressung. Es enthält bewusst <strong>keine medizinischen Grenzwerte</strong> und ersetzt keine ärztliche Beratung.</li>
+        <li>Das Lastverteilungsmodell nutzt die physikalische Grundgleichung <strong>p = F / A</strong> für eine 60-kg-Modellperson mit gleichmäßiger Flächenpressung. Die Kräfte beim Stehen, Gehen und auf der Treppe sind gerundete Mittelwerte aus Messungen an fünf Personen mit künstlichem Kniegelenk (Kutzner u. a. 2010, Journal of Biomechanics 43). Der Wert beim Landen ist geschätzt. Es enthält bewusst <strong>keine medizinischen Grenzwerte</strong> und ersetzt keine ärztliche Beratung.</li>
       </ul>
       <form method="dialog"><button class="primary" autofocus>Verstanden</button></form>
     </dialog>

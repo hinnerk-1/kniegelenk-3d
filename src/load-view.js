@@ -1,7 +1,7 @@
 // Interaktive Meniskusansicht & Lastverteilungs-Visualisierung (Station 3: Belastung und Menisken)
 // Verbindet assets/knie-meniskus.jpg mit berechneter Druckzonen-Überlagerung und Keil-Querschnitt.
 
-import { MAX_AREA_CM2, MIN_AREA_CM2, meniscusLoad } from './biomechanics.mjs';
+import { MIN_FORCE_N, meniscusLoad } from './biomechanics.mjs';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -33,7 +33,7 @@ function pressureColor(intensity) {
  */
 export function createLoadView({ stage, img, overlay, pins, wedgeSvg, structures, onSelectStructure }) {
   let selectedId = structures[1]?.id ?? structures[0]?.id;
-  let currentForce = 1200;
+  let currentForce = 1500;
   let currentArea = 8.0;
 
   const pinButtons = new Map();
@@ -52,7 +52,7 @@ export function createLoadView({ stage, img, overlay, pins, wedgeSvg, structures
     const color = pressureColor(load.visualIntensity);
     const wedgeOpacity = 0.14 + 0.86 * load.areaShare;
     const contactHalfW = 20 + 70 * load.areaShare; // halbe Kontaktbreite auf jeder Kondyle
-    const arrowCount = Math.max(2, Math.min(7, Math.round(2 + (load.forceN - 300) / 540)));
+    const arrowCount = Math.max(2, Math.min(7, Math.round(2 + (load.forceN - MIN_FORCE_N) / 480)));
     const cxL = 190;
     const cxR = 370;
 

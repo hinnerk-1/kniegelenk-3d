@@ -19,6 +19,7 @@ import { createLoadView } from './src/load-view.js';
 const $ = (id) => document.getElementById(id);
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const fmtInt = (n) => Math.round(n).toLocaleString('de-DE');
+const fmtMax1 = (n) => n.toLocaleString('de-DE', { maximumFractionDigits: 1 });
 const fmtDec = (n) => n.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 let currentStationIndex = 0;
@@ -35,7 +36,7 @@ let motionFrame = 0;
 let motionStepTimer = 0;
 let directionResetTimer = 0;
 
-let forceN = 1200;
+let forceN = 1500;
 let areaCm2 = 8.0;
 let selectedMeniscusId = 'innenmeniskus';
 
@@ -530,8 +531,8 @@ function updateLoadUI(customNote = null) {
   $('area-full').setAttribute('aria-pressed', String(load.areaCm2 >= 7.8));
   $('area-small').setAttribute('aria-pressed', String(load.areaCm2 <= 2.2));
 
-  $('pressure-readout').textContent = `${fmtInt(load.pressureNPerCm2)} N/cm²`;
-  $('pressure-equation').textContent = `${fmtInt(load.forceN)} N ÷ ${fmtDec(load.areaCm2)} cm² = ${fmtInt(load.pressureNPerCm2)} N/cm²`;
+  $('pressure-readout').textContent = `${fmtMax1(load.pressureNPerCm2)} N/cm²`;
+  $('pressure-equation').textContent = `${fmtInt(load.forceN)} N ÷ ${fmtDec(load.areaCm2)} cm² = ${fmtMax1(load.pressureNPerCm2)} N/cm²`;
   $('pressure-meter').style.width = `${Math.round(load.visualIntensity * 100)}%`;
   $('pressure-meter').style.background =
     load.visualIntensity < 0.4 ? '#086c68' : load.visualIntensity < 0.72 ? '#b5681c' : '#94362a';
@@ -586,20 +587,20 @@ for (const btn of document.querySelectorAll('[data-load-ans]')) {
     const fb = $('load-q-feedback');
     if (choice === 'double') {
       fb.textContent =
-        'Richtig! Bei gleicher Kraft F (1.200 N) und halber Fläche A (4 cm² statt 8 cm²) steigt der Druck p = F / A von 150 N/cm² auf 300 N/cm² – genau das Doppelte.';
+        'Richtig! Bei gleicher Kraft F (1.500 N) und halber Fläche A (4 cm² statt 8 cm²) steigt der Druck p = F / A von 187,5 N/cm² auf 375 N/cm² – genau das Doppelte.';
       fb.classList.remove('is-hint');
     } else {
       fb.textContent =
-        'Überprüfe mit p = F / A: Wenn sich dieselbe Kraft von 1.200 N auf halb so viel Fläche verteilt, muss jeder Quadratzentimeter doppelt so viel Kraft tragen.';
+        'Überprüfe mit p = F / A: Wenn sich dieselbe Kraft von 1.500 N auf halb so viel Fläche verteilt, muss jeder Quadratzentimeter doppelt so viel Kraft tragen.';
       fb.classList.add('is-hint');
     }
   });
 }
 
 $('load-q-apply').addEventListener('click', () => {
-  forceN = 1200;
+  forceN = 1500;
   areaCm2 = 4.0;
-  updateLoadUI('Prüfung im Modell: 1.200 N auf 4,0 cm² ergeben 300 N/cm² – doppelt so viel wie auf 8,0 cm².');
+  updateLoadUI('Prüfung im Modell: 1.500 N auf 4,0 cm² ergeben 375 N/cm² – doppelt so viel wie auf 8,0 cm².');
   $('meniscus-stage').scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'center' });
 });
 
@@ -730,7 +731,7 @@ $('reset').addEventListener('click', () => {
     resetSequence();
     $('sequence-exercise').open = false;
   } else {
-    forceN = 1200;
+    forceN = 1500;
     areaCm2 = 8.0;
     selectMeniscusStructure('innenmeniskus');
     updateLoadUI();

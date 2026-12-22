@@ -7,13 +7,13 @@ export const BODY_MASS_KG = 60;
 export const GRAVITY_N_PER_KG = 10; // Sek-I-Rundung: 60 kg -> 600 N Gewichtskraft
 export const BODY_WEIGHT_N = BODY_MASS_KG * GRAVITY_N_PER_KG;
 
-export const MIN_FORCE_N = 300;
+export const MIN_FORCE_N = 600; // beidbeiniger Stand, ca. 1× Körpergewicht pro Knie (Kutzner et al. 2010)
 export const MAX_FORCE_N = 3000;
 export const MIN_AREA_CM2 = 2.0;
 export const MAX_AREA_CM2 = 8.0;
 
-// Referenzzustand: beidbeinig stehen (300 N pro Knie) mit voller Meniskus-Auflage (8 cm²)
-export const REFERENCE_PRESSURE_N_CM2 = 300 / 8.0; // 37,5 N/cm²
+// Referenzzustand: beidbeinig stehen (600 N pro Knie) mit voller Meniskus-Auflage (8 cm²)
+export const REFERENCE_PRESSURE_N_CM2 = MIN_FORCE_N / MAX_AREA_CM2; // 75 N/cm²
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, Number.isFinite(value) ? value : min));
 
@@ -201,7 +201,7 @@ export function kneeKinematics(rawAngleDeg, situation = 'koerpergewicht') {
 /**
  * Berechnet das vereinfachte physikalische Lastverteilungsmodell p = F / A für ein Kniegelenk.
  * Bewusst ohne ungesicherte medizinische Grenzwerte.
- * @param {number} rawForceN Belastungskraft in Newton (300..3000 N)
+ * @param {number} rawForceN Belastungskraft in Newton (600..3000 N)
  * @param {number} rawAreaCm2 Kontaktfläche in cm² (2,0..8,0 cm²)
  */
 export function meniscusLoad(rawForceN, rawAreaCm2) {
@@ -214,7 +214,7 @@ export function meniscusLoad(rawForceN, rawAreaCm2) {
   const pressureFactorVsFullArea = MAX_AREA_CM2 / areaCm2; // 1.0 bei 8 cm², 4.0 bei 2 cm²
   const pressureFactorVsStanding = pressureNPerCm2 / REFERENCE_PRESSURE_N_CM2;
 
-  // Normierter Anzeigewert (0..1) für die visuelle Druck-Skala (300/8 = 37,5 bis 3000/2 = 1500 N/cm²)
+  // Normierter Anzeigewert (0..1) für die visuelle Druck-Skala (600/8 = 75 bis 3000/2 = 1500 N/cm²)
   const maxModelPressure = MAX_FORCE_N / MIN_AREA_CM2;
   const pressureRatio = clamp(pressureNPerCm2 / maxModelPressure, 0, 1);
   // Wahrnehmungsangepasste Kurve für sanfte visuelle Abstufung im mittleren Alltagsbereich
@@ -228,11 +228,11 @@ export function meniscusLoad(rawForceN, rawAreaCm2) {
         : 'Kleine Auflage · Kraft konzentriert sich auf engem Raum';
 
   const loadLevelLabel =
-    pressureFactorVsStanding <= 2.5
+    pressureFactorVsStanding <= 1.25
       ? 'Niedriger Modell-Flächendruck'
-      : pressureFactorVsStanding <= 8
+      : pressureFactorVsStanding <= 4
         ? 'Mittlerer Modell-Flächendruck'
-        : pressureFactorVsStanding <= 18
+        : pressureFactorVsStanding <= 9
           ? 'Hoher Modell-Flächendruck'
           : 'Sehr hoher Modell-Flächendruck';
 
