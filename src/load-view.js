@@ -144,10 +144,10 @@ export function createLoadView({ stage, img, overlay, pins, wedgeSvg, structures
     const color = pressureColor(load.visualIntensity);
 
     // 1. Druckzonen auf beiden Kompartimenten von assets/knie-meniskus.jpg
-    // Links: Außenmeniskus (Zentrum [0.405, 0.365]), Rechts: Innenmeniskus (Zentrum [0.625, 0.315])
+    // Links: Außenmeniskus (Zentrum [0.405, 0.365]), Rechts: Innenmeniskus (Zentrum [0.625, 0.333])
     const compartments = [
-      { cx: 0.405, cy: 0.365, minRx: 0.045, maxRx: 0.112, minRy: 0.062, maxRy: 0.165, rot: -12 },
-      { cx: 0.625, cy: 0.315, minRx: 0.048, maxRx: 0.118, minRy: 0.068, maxRy: 0.18, rot: 14 },
+      { cx: 0.405, cy: 0.365, minRx: 0.045, maxRx: 0.091, minRy: 0.062, maxRy: 0.165, rot: -12 },
+      { cx: 0.625, cy: 0.333, minRx: 0.048, maxRx: 0.088, minRy: 0.068, maxRy: 0.17, rot: 14 },
     ];
 
     for (const c of compartments) {
@@ -288,6 +288,15 @@ export function createLoadView({ stage, img, overlay, pins, wedgeSvg, structures
           'stroke-width': 2,
         })
       );
+      // Auch den zweiten Ansatz bzw. die zweite Knorpelfläche kennzeichnen.
+      if (isSelected) {
+        for (const [x, y] of item.extraAnchors ?? []) {
+          overlay.append(el('circle', {
+            cx: ox + x * iw, cy: oy + y * ih, r: 5.5,
+            fill: stroke, stroke: '#fffaf4', 'stroke-width': 2,
+          }));
+        }
+      }
     }
 
     renderWedge(load);
