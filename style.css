@@ -128,13 +128,48 @@ summary:focus-visible,
   outline-offset: 3px;
 }
 
+/* Eigener Regler wie im Zellmodell: auch am linken Anschlag gut sichtbar */
 input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
   margin: 0;
   min-height: 44px;
   width: 100%;
-  accent-color: var(--teal);
+  background: transparent;
   cursor: pointer;
   touch-action: pan-y;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 4px;
+  background: #988876;
+}
+
+input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: 4px;
+  background: #988876;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  border-radius: 50%;
+  border: 2px solid var(--white);
+  background: var(--teal);
+  box-shadow: 0 0 0 1px var(--deep);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--white);
+  background: var(--teal);
+  box-shadow: 0 0 0 1px var(--deep);
 }
 
 h1,
@@ -937,6 +972,20 @@ dialog::backdrop {
 
 /* Tablet hoch (<= 920 px): Präparat über die volle Breite, Bedienung zweispaltig darunter */
 @media (max-width: 920px) {
+  /* Kopfzeile immer zweizeilig, damit beim Stationswechsel nichts springt */
+  .top-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .top-actions button {
+    padding-inline: 12px;
+  }
+
+  #next-lesson {
+    margin-left: auto;
+  }
+
   .museum {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;

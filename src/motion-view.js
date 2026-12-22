@@ -361,7 +361,7 @@ export function createMotionView(svg, { onAngleChange }) {
     'aria-valuemax': String(MAX_FLEXION_DEG),
     'aria-valuenow': '0',
   });
-  const handleHit = el('circle', { r: 28, fill: 'transparent' });
+  const handleHit = el('circle', { r: 40, fill: 'transparent' });
   const handleRing = el('circle', { r: 17, fill: '#fffaf4', stroke: '#086c68', 'stroke-width': 3 });
   const handleIcon = el('path', {
     d: 'M-6,0 H6 M2,-4 L6,0 L2,4 M-2,-4 L-6,0 L-2,4',
