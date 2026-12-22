@@ -33,9 +33,9 @@ export const SAGITTAL = {
   hamstringInsertLocal: { x: 50, y: 36 },
   lclFemur: { x: 304, y: 240 },
   lclFibulaLocal: { x: 38, y: 36 },
-  aclFemur: { x: 314, y: 238 },
+  aclFemur: { x: 304, y: 240 },
   aclTibiaLocal: { x: -12, y: 6 },
-  pclFemur: { x: 284, y: 246 },
+  pclFemur: { x: 286, y: 238 },
   pclTibiaLocal: { x: 20, y: 10 },
 };
 

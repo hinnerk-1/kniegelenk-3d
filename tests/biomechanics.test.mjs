@@ -6,8 +6,10 @@ import {
   MAX_FORCE_N,
   MIN_AREA_CM2,
   MIN_FORCE_N,
+  SAGITTAL,
   kneeKinematics,
   meniscusLoad,
+  tibiaLocalToWorld,
 } from '../src/biomechanics.mjs';
 import { LOAD_PRESETS } from '../src/content.mjs';
 
@@ -48,6 +50,18 @@ check('Kniescheibensehne bleibt über den gesamten Beugebereich nahezu konstant 
   const maxL = Math.max(...lengths);
   const variation = (maxL - minL) / minL;
   assert.ok(variation < 0.16, `Sehnenlänge schwankt zu stark: ${(variation * 100).toFixed(1)} % (${minL.toFixed(1)}..${maxL.toFixed(1)})`);
+});
+
+check('Kreuzbänder behalten im Schema über den ganzen Beugebereich fast ihre Länge', () => {
+  for (const [name, oben, unten] of [['vorderes', SAGITTAL.aclFemur, SAGITTAL.aclTibiaLocal], ['hinteres', SAGITTAL.pclFemur, SAGITTAL.pclTibiaLocal]]) {
+    const lengths = [];
+    for (let a = 0; a <= MAX_FLEXION_DEG; a += 5) {
+      const ansatz = tibiaLocalToWorld(unten, kneeKinematics(a).tibiaOrigin, a);
+      lengths.push(Math.hypot(ansatz.x - oben.x, ansatz.y - oben.y));
+    }
+    const variation = Math.max(...lengths) / Math.min(...lengths) - 1;
+    assert.ok(variation < 0.08, `${name} Kreuzband schwankt um ${(variation * 100).toFixed(1)} %`);
+  }
 });
 
 check('Kniescheibe gleitet beim Beugen nach unten und erhöht ihren Anpressdruck', () => {
