@@ -288,8 +288,8 @@ function updateMotionUI() {
   const k = kneeKinematics(flexionAngle, motionSituation);
   motionView.render(flexionAngle, motionSituation, showBands);
 
-  $('flexion-range').value = String(flexionAngle);
-  $('flexion-value').textContent = `${flexionAngle}°`;
+  $('flexion-range').value = String(Math.round(flexionAngle));
+  $('flexion-value').textContent = `${Math.round(flexionAngle)}°`;
   if (motionMode === 'dynamic') {
     $('motion-phase').textContent = k.phaseLabel;
   }
@@ -362,6 +362,7 @@ function stopMotionPlayback() {
   clearTimeout(motionStepTimer);
   motionPlaying = false;
   flexionDirection = 0;
+  flexionAngle = Math.round(flexionAngle);
   $('btn-play-motion').textContent = playButtonLabel();
 }
 
@@ -416,8 +417,12 @@ $('flexion-range').addEventListener('input', (e) => {
 });
 
 $('btn-play-motion').addEventListener('click', () => {
-  if (motionPlaying) stopMotionPlayback();
-  else startMotionCycle();
+  if (motionPlaying) {
+    stopMotionPlayback();
+    updateMotionUI();
+  } else {
+    startMotionCycle();
+  }
 });
 
 $('btn-show-bands').addEventListener('click', () => {
