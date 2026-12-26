@@ -60,7 +60,7 @@ export async function createKnee3d({ onPick, onTurn, reducedMotion }) {
   controls.enablePan = false;
   controls.minDistance = 2;
   controls.maxDistance = 14;
-  canvas.style.touchAction = 'pan-y'; // Hochkant wischen scrollt die Seite, quer wischen dreht das Modell
+  canvas.style.touchAction = 'none'; // frei drehbar in jede Richtung; gescrollt wird neben dem Modell
 
   const gltf = await new GLTFLoader().loadAsync('./assets-3d/knie.glb');
   scene.add(gltf.scene);

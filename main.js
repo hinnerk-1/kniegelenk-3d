@@ -99,15 +99,18 @@ function goToStation(id, { focus = true, scrollTop = true } = {}) {
   const hasPrev = idx > 0;
   const hasNext = idx < STATIONS.length - 1;
   const prevTitle = hasPrev ? STATIONS[idx - 1].title : '';
-  const nextTitle = hasNext ? STATIONS[idx + 1].title : STATIONS[0].title;
+  const nextTitle = hasNext ? STATIONS[idx + 1].title : '';
 
-  $('prev-lesson').hidden = !hasPrev;
-  $('prev-lesson').textContent = hasPrev ? `‹ Zurück` : '';
-  $('next-lesson').textContent = hasNext ? `Weiter: ${nextTitle} ›` : 'Zum Anfang ›';
+  $('prev-lesson').disabled = !hasPrev;
+  $('learn').dataset.pos = `${idx + 1}/${STATIONS.length}`;
+  $('learn').textContent = `Lernweg · ${idx + 1}/${STATIONS.length}`;
+  $('next-lesson').disabled = $('foot-next').disabled = !hasNext;
+  $('next-lesson').textContent = hasNext ? 'Weiter ›' : 'Ende';
+  $('next-lesson').title = nextTitle;
 
   $('foot-prev').hidden = !hasPrev;
   $('foot-prev').textContent = hasPrev ? `‹ Zurück: ${prevTitle}` : '';
-  $('foot-next').textContent = hasNext ? `Weiter: ${nextTitle} ›` : 'Zurück zum Start: Anatomie ›';
+  $('foot-next').textContent = hasNext ? `Weiter: ${nextTitle} ›` : 'Ende des Modells';
 
   setMenuOpen(false);
   renderFacts(id);
@@ -785,7 +788,7 @@ const goPrev = () => {
   if (currentStationIndex > 0) goToStation(STATIONS[currentStationIndex - 1].id);
 };
 const goNext = () => {
-  goToStation(STATIONS[(currentStationIndex + 1) % STATIONS.length].id);
+  if (currentStationIndex < STATIONS.length - 1) goToStation(STATIONS[currentStationIndex + 1].id);
 };
 
 $('prev-lesson').addEventListener('click', goPrev);

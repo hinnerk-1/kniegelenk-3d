@@ -53,5 +53,5 @@ Die Gemini-Illustrationen liegen über `mix-blend-mode: multiply` und weiche Ran
 - Tastaturbedienung für alle Ansichten, Pins, Regler, das direkte Ziehen im Bewegungsmodell (`ArrowLeft`/`ArrowRight` am Unterschenkel-Griff), Übungen, Karten und Dialoge.
 - Sichtbarer Fokus überall (`outline: 3px solid #ba6a13; outline-offset: 3px`).
 - `prefers-reduced-motion: reduce`: alle Übergänge und automatischen Bewegungen werden angehalten bzw. in klare Einzelschritte überführt.
-- Kein Scroll-Lock: `touch-action: manipulation` als Standard, `touch-action: pan-y` über Grafiken/Canvas, `touch-action: none` ausschließlich auf dem expliziten Ziehpunkt im Bewegungsmodell.
+- Kein Scroll-Lock: `touch-action: manipulation` als Standard, `touch-action: pan-y` über Grafiken, `touch-action: none` nur auf dem Ziehpunkt im Bewegungsmodell und auf dem frei drehbaren 3D-Modell.
 - Geprüfte Ansichten: Smartphone (`390 × 844`), iPad hoch (`820 × 1180`), iPad quer (`1180 × 820`) und Desktop (`1366 × 860`).

@@ -26,13 +26,13 @@
   <main class="app">
     <header class="top">
       <div class="brand">Das Kniegelenk<span aria-hidden="true"></span></div>
-      <div class="top-actions">
-        <button id="limits" type="button" class="quiet">Modellgrenzen</button>
-        <button id="learn" type="button" aria-expanded="false" aria-controls="lesson-nav">Lernweg</button>
+      <button id="limits" type="button">Modellgrenzen</button>
+      <nav class="head-nav" aria-label="Station wechseln">
         <button id="reset" type="button">Zurücksetzen</button>
-        <button id="prev-lesson" type="button" hidden>‹ Zurück</button>
-        <button id="next-lesson" type="button" class="primary">Weiter: Bewegung verstehen ›</button>
-      </div>
+        <button id="prev-lesson" type="button" disabled>‹ Zurück</button>
+        <button id="learn" type="button" aria-expanded="false" aria-controls="lesson-nav">Lernweg</button>
+        <button id="next-lesson" type="button" class="primary">Weiter ›</button>
+      </nav>
     </header>
 
     <aside id="lesson-nav" class="lesson-nav" hidden aria-label="Lernweg-Menü">
